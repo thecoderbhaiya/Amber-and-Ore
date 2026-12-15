@@ -1,0 +1,566 @@
+
+import './App.css'
+import { useEffect, useState } from 'react'
+import Shop from './Shop'
+import Wishlist from './Wishlist'
+import FAQ from './FAQ'
+import ShippingReturns from './ShippingReturns'
+import PrivacyPolicy from './PrivacyPolicy'
+import Collections from './Collections'
+import OurStory from './OurStory'
+import Contact from './Contact'
+import Cart from './Cart'
+import Checkout from './Checkout'
+import Account, { type OrderRecord } from './Account'
+import Auth from './Auth'
+
+const products = [
+  { name: 'Golden Elegance Necklace', category: 'NECKLACES', price: '₹4,999' },
+  { name: 'Classic Gold Ring', category: 'RINGS', price: '₹2,499' },
+  { name: 'Pearl Drop Earrings', category: 'EARRINGS', price: '₹3,299' },
+  { name: 'Luxury Gold Bracelet', category: 'BRACELETS', price: '₹3,999' },
+]
+
+type Product = (typeof products)[number]
+
+type CartProduct = Product & {
+  quantity: number
+}
+
+function App() {
+  const [currentPage, setCurrentPage] = useState('home')
+  const [cartItems, setCartItems] = useState<CartProduct[]>([])
+  const [showSearch, setShowSearch] = useState(false)
+  const [globalSearch, setGlobalSearch] = useState('')
+
+  const [wishlistItems, setWishlistItems] = useState<Product[]>(() => {
+    try {
+      const saved = localStorage.getItem('amber-and-ore-wishlist')
+      return saved ? JSON.parse(saved) : []
+    } catch {
+      return []
+    }
+  })
+
+  const [orders, setOrders] = useState<OrderRecord[]>(() => {
+    try {
+      const savedOrders = localStorage.getItem('amber-and-ore-orders')
+      return savedOrders ? JSON.parse(savedOrders) : []
+    } catch {
+      return []
+    }
+  })
+
+  useEffect(() => {
+    localStorage.setItem(
+      'amber-and-ore-wishlist',
+      JSON.stringify(wishlistItems)
+    )
+  }, [wishlistItems])
+
+  useEffect(() => {
+    localStorage.setItem('amber-and-ore-orders', JSON.stringify(orders))
+  }, [orders])
+
+  const toggleWishlist = (product: Product) => {
+    setWishlistItems((currentItems) => {
+      const alreadySaved = currentItems.some(
+        (item) => item.name === product.name
+      )
+
+      if (alreadySaved) {
+        return currentItems.filter(
+          (item) => item.name !== product.name
+        )
+      }
+
+      return [...currentItems, product]
+    })
+  }
+
+  const addToCart = (product: Product) => {
+    setCartItems((currentItems) => {
+      const existingItem = currentItems.find(
+        (item) => item.name === product.name
+      )
+
+      if (existingItem) {
+        return currentItems.map((item) =>
+          item.name === product.name
+            ? { ...item, quantity: item.quantity + 1 }
+            : item
+        )
+      }
+
+      return [...currentItems, { ...product, quantity: 1 }]
+    })
+  }
+
+  const removeFromCart = (index: number) => {
+    setCartItems((currentItems) =>
+      currentItems.filter((_, i) => i !== index)
+    )
+  }
+
+  const updateQuantity = (index: number, change: number) => {
+    setCartItems((currentItems) =>
+      currentItems.map((item, i) =>
+        i === index
+          ? { ...item, quantity: Math.max(1, item.quantity + change) }
+          : item
+      )
+    )
+  }
+
+  const saveOrder = (order: OrderRecord) => {
+    setOrders((currentOrders) => [order, ...currentOrders])
+  }
+
+  if (currentPage === 'auth') {
+    return (
+      <Auth
+        onBack={() => setCurrentPage('home')}
+        onAuthSubmit={() => {
+          window.alert(
+            'Login/Signup design is ready. Real account authentication will be enabled after backend connection.'
+          )
+        }}
+      />
+    )
+  }
+
+  if (currentPage === 'shop') {
+    return (
+      <Shop
+        onBack={() => setCurrentPage('home')}
+        initialSearch={globalSearch}
+        wishlistItems={wishlistItems}
+        onToggleWishlist={toggleWishlist}
+      />
+    )
+  }
+
+  if (currentPage === 'wishlist') {
+    return (
+      <Wishlist
+        items={wishlistItems}
+        onRemove={toggleWishlist}
+        onBack={() => setCurrentPage('home')}
+        onShop={() => setCurrentPage('shop')}
+      />
+    )
+  }
+
+  if (currentPage === 'faq') {
+    return <FAQ onBack={() => setCurrentPage('home')} />
+  }
+
+  if (currentPage === 'shipping') {
+    return <ShippingReturns onBack={() => setCurrentPage('home')} />
+  }
+
+  if (currentPage === 'privacy') {
+    return <PrivacyPolicy onBack={() => setCurrentPage('home')} />
+  }
+
+  if (currentPage === 'collections') {
+    return <Collections onBack={() => setCurrentPage('home')} />
+  }
+
+  if (currentPage === 'story') {
+    return <OurStory onBack={() => setCurrentPage('home')} />
+  }
+
+  if (currentPage === 'contact') {
+    return <Contact onBack={() => setCurrentPage('home')} />
+  }
+
+  if (currentPage === 'cart') {
+    return (
+      <Cart
+        onBack={() => setCurrentPage('home')}
+        items={cartItems}
+        onRemove={removeFromCart}
+        onUpdateQuantity={updateQuantity}
+        onCheckout={() => setCurrentPage('checkout')}
+      />
+    )
+  }
+
+  if (currentPage === 'checkout') {
+    return (
+      <Checkout
+        onBack={() => setCurrentPage('cart')}
+        items={cartItems}
+        onOrderPlaced={saveOrder}
+      />
+    )
+  }
+
+  if (currentPage === 'account') {
+    return (
+      <Account
+        onBack={() => setCurrentPage('home')}
+        orders={orders}
+      />
+    )
+  }
+
+  return (
+    <div className="website">
+      <div className="announcement">
+        COMPLIMENTARY SHIPPING ON YOUR FIRST ORDER
+      </div>
+
+      <header className="navbar">
+        <div className="brand">
+          <span className="brand-icon">A&O</span>
+          <span>AMBER AND ORE</span>
+        </div>
+
+        <nav>
+          <a href="#" onClick={() => setCurrentPage('home')}>
+            HOME
+          </a>
+
+          <a
+            href="#shop"
+            onClick={(e) => {
+              e.preventDefault()
+              setCurrentPage('shop')
+            }}
+          >
+            SHOP
+          </a>
+
+          <a
+            href="#collections"
+            onClick={(e) => {
+              e.preventDefault()
+              setCurrentPage('collections')
+            }}
+          >
+            COLLECTIONS
+          </a>
+
+          <a
+            href="#story"
+            onClick={(e) => {
+              e.preventDefault()
+              setCurrentPage('story')
+            }}
+          >
+            OUR STORY
+          </a>
+
+          <a
+            href="#contact"
+            onClick={(e) => {
+              e.preventDefault()
+              setCurrentPage('contact')
+            }}
+          >
+            CONTACT
+          </a>
+
+          <a
+            href="#faq"
+            onClick={(e) => {
+              e.preventDefault()
+              setCurrentPage('faq')
+            }}
+          >
+            FAQ
+          </a>
+
+          <a
+            href="#shipping"
+            onClick={(e) => {
+              e.preventDefault()
+              setCurrentPage('shipping')
+            }}
+          >
+            SHIPPING & RETURNS
+          </a>
+
+          <a
+            href="#cart"
+            onClick={(e) => {
+              e.preventDefault()
+              setCurrentPage('cart')
+            }}
+          >
+            CART
+          </a>
+
+          <a
+            href="#account"
+            onClick={(e) => {
+              e.preventDefault()
+              setCurrentPage('account')
+            }}
+          >
+            ACCOUNT
+          </a>
+
+          <a
+            href="#login"
+            onClick={(e) => {
+              e.preventDefault()
+              setCurrentPage('auth')
+            }}
+          >
+            LOGIN / SIGN UP
+          </a>
+        </nav>
+
+        <div className="nav-icons">
+          <button
+            type="button"
+            onClick={() => setShowSearch(!showSearch)}
+            aria-label="Open search"
+            style={{
+              background: 'none',
+              border: 'none',
+              fontSize: '27px',
+              cursor: 'pointer',
+              color: '#94713e',
+            }}
+          >
+            ⌕
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setCurrentPage('wishlist')}
+            aria-label="Open wishlist"
+            style={{
+              background: 'none',
+              border: 'none',
+              fontSize: '25px',
+              cursor: 'pointer',
+              color: '#94713e',
+            }}
+          >
+            ♡ {wishlistItems.length > 0 && `(${wishlistItems.length})`}
+          </button>
+
+          <span>♧</span>
+        </div>
+      </header>
+
+      {showSearch && (
+        <form
+          onSubmit={(e) => {
+            e.preventDefault()
+            setCurrentPage('shop')
+            setShowSearch(false)
+          }}
+          style={{
+            padding: '20px 7%',
+            background: '#eee8de',
+            display: 'flex',
+            gap: '12px',
+          }}
+        >
+          <input
+            type="search"
+            placeholder="Search jewellery..."
+            value={globalSearch}
+            onChange={(e) => setGlobalSearch(e.target.value)}
+            style={{
+              flex: 1,
+              minWidth: 0,
+              padding: '15px',
+              border: '1px solid #b49460',
+              background: '#fff',
+              fontSize: '15px',
+            }}
+          />
+
+          <button
+            type="submit"
+            style={{
+              padding: '0 25px',
+              background: '#171511',
+              color: '#c5a46d',
+              border: 'none',
+              cursor: 'pointer',
+            }}
+          >
+            SEARCH
+          </button>
+        </form>
+      )}
+
+      <main>
+        <section className="hero">
+          <div className="hero-content">
+            <p>THE ART OF FINE JEWELLERY</p>
+
+            <h1>
+              Elegance That<br />
+              <em>Lasts Forever.</em>
+            </h1>
+
+            <p>
+              Discover timeless creations crafted
+              to celebrate your individuality.
+            </p>
+
+            <a
+              href="#shop"
+              className="gold-button"
+              onClick={(e) => {
+                e.preventDefault()
+                setCurrentPage('shop')
+              }}
+            >
+              EXPLORE COLLECTION
+            </a>
+          </div>
+        </section>
+
+        <section className="collections" id="collections">
+          <p className="eyebrow">CURATED FOR YOU</p>
+          <h2>Discover Our Collections</h2>
+
+          <div className="category-grid">
+            {['NECKLACES', 'RINGS', 'EARRINGS', 'BRACELETS'].map((item) => (
+              <div className="category" key={item}>
+                {item}
+              </div>
+            ))}
+          </div>
+        </section>
+
+        <section className="featured" id="shop">
+          <p className="eyebrow">HANDPICKED FOR YOU</p>
+          <h2>Featured Creations</h2>
+
+          <div className="product-grid">
+            {products.map((product) => {
+              const isSaved = wishlistItems.some(
+                (item) => item.name === product.name
+              )
+
+              return (
+                <article className="product-card" key={product.name}>
+                  <div
+                    className="product-placeholder"
+                    style={{ position: 'relative' }}
+                  >
+                    <span>A&O</span>
+
+                    <button
+                      type="button"
+                      onClick={() => toggleWishlist(product)}
+                      aria-label="Toggle wishlist"
+                      style={{
+                        position: 'absolute',
+                        top: '12px',
+                        right: '12px',
+                        background: '#fff',
+                        border: '1px solid #b49460',
+                        borderRadius: '50%',
+                        width: '38px',
+                        height: '38px',
+                        fontSize: '22px',
+                        cursor: 'pointer',
+                        color: '#94713e',
+                      }}
+                    >
+                      {isSaved ? '♥' : '♡'}
+                    </button>
+                  </div>
+
+                  <p>{product.category}</p>
+                  <h3>{product.name}</h3>
+                  <strong>{product.price}</strong>
+
+                  <button
+                    className="add-to-bag"
+                    onClick={() => addToCart(product)}
+                  >
+                    ADD TO BAG
+                  </button>
+                </article>
+              )
+            })}
+          </div>
+        </section>
+
+        <section className="story" id="story">
+          <p className="eyebrow">OUR PHILOSOPHY</p>
+
+          <h2>
+            Crafted With Meaning.<br />
+            <em>Designed For Eternity.</em>
+          </h2>
+
+          <p>
+            Amber and Ore celebrates the beauty of timeless
+            design and meaningful elegance.
+          </p>
+        </section>
+
+        <section className="newsletter">
+          <p className="eyebrow">STAY CONNECTED</p>
+          <h2>A Little Luxury In Your Inbox.</h2>
+          <p>Discover new collections, stories and exclusive updates.</p>
+
+          <form onSubmit={(e) => e.preventDefault()}>
+            <input type="email" placeholder="Enter your email address" />
+            <button type="submit">SUBSCRIBE</button>
+          </form>
+        </section>
+      </main>
+
+      <footer id="contact">
+        <h2>AMBER AND ORE</h2>
+        <p>TIMELESS ELEGANCE · FINE JEWELLERY</p>
+        <p>Home | Shop | Collections | Our Story | Contact</p>
+
+        <p>
+          <a
+            href="#faq"
+            onClick={(e) => {
+              e.preventDefault()
+              setCurrentPage('faq')
+            }}
+          >
+            Frequently Asked Questions
+          </a>
+        </p>
+
+        <p>
+          <a
+            href="#shipping"
+            onClick={(e) => {
+              e.preventDefault()
+              setCurrentPage('shipping')
+            }}
+          >
+            Shipping & Returns
+          </a>
+        </p>
+
+        <p>
+          <a
+            href="#privacy"
+            onClick={(e) => {
+              e.preventDefault()
+              setCurrentPage('privacy')
+            }}
+          >
+            Privacy Policy
+          </a>
+        </p>
+
+        <p>© 2026 Amber and Ore. All rights reserved.</p>
+      </footer>
+    </div>
+  )
+}
+
+export default App
