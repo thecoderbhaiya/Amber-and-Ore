@@ -39,7 +39,7 @@ function Auth({
       </button>
 
       <div className="auth-card">
-        <div className="auth-brand">A&O</div>
+        <div className="auth-brand">E&O</div>
 
         <p className="checkout-label">EMBER AND ORE</p>
 
