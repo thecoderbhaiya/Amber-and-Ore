@@ -30,7 +30,7 @@ function Account({
       </button>
 
       <div className="checkout-content">
-        <p className="checkout-label">AMBER AND ORE</p>
+        <p className="checkout-label">EMBER AND ORE</p>
         <h1>My Account</h1>
         <p className="checkout-description">
           Your personal shopping space.
