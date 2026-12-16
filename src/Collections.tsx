@@ -29,7 +29,7 @@ function Collections({ onBack }: { onBack: () => void }) {
         <button className="back-button" onClick={onBack}>
   ← BACK TO HOME
 </button>
-        <p className="eyebrow">EXPLORE AMBER AND ORE</p>
+        <p className="eyebrow">EXPLORE EMBER AND ORE</p>
         <h1>Our Collections</h1>
         <p>Find the perfect expression of your personal style.</p>
       </section>
