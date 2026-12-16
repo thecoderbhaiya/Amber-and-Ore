@@ -83,7 +83,7 @@ const faqGroups = [
         answer: 'You can explore the website without an account. Account features are being prepared for customers.',
       },
       {
-        question: 'How can I contact Amber and Ore?',
+        question: 'How can I contact Ember and Ore?',
         answer: 'Visit the Contact page on our website for customer support information.',
       },
     ],
@@ -101,7 +101,7 @@ function FAQ({ onBack }: { onBack: () => void }) {
         </button>
         <p className="eyebrow">WE ARE HERE TO HELP</p>
         <h1>Frequently Asked Questions</h1>
-        <p>Find answers to your questions about Amber and Ore.</p>
+        <p>Find answers to your questions about Ember and Ore.</p>
       </section>
 
       <section
