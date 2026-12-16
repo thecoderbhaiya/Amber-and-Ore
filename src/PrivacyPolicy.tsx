@@ -43,7 +43,7 @@ function PrivacyPolicy({ onBack }: { onBack: () => void }) {
     },
     {
       title: '11. Contact Us',
-      text: 'For questions about this draft privacy policy, please use the Contact page on Amber and Ore.',
+      text: 'For questions about this draft privacy policy, please use the Contact page on Ember and Ore.',
     },
   ]
 
@@ -54,7 +54,7 @@ function PrivacyPolicy({ onBack }: { onBack: () => void }) {
           ← BACK TO HOME
         </button>
 
-        <p className="eyebrow">AMBER AND ORE CUSTOMER CARE</p>
+        <p className="eyebrow">EMBER AND ORE CUSTOMER CARE</p>
         <h1>Privacy Policy</h1>
         <p>Your privacy matters. Learn how information is handled on our website.</p>
       </section>
@@ -78,7 +78,7 @@ function PrivacyPolicy({ onBack }: { onBack: () => void }) {
         >
           <strong>Important: Website prototype</strong>
           <p style={{ marginBottom: 0 }}>
-            Amber and Ore is currently being developed. Login, backend
+            Ember and Ore is currently being developed. Login, backend
             customer accounts and online payment processing are not yet
             active. This page describes the current prototype and planned
             practices; it is not a final legal policy.
