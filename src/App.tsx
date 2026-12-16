@@ -214,7 +214,7 @@ function App() {
 
       <header className="navbar">
         <div className="brand">
-          <span className="brand-icon">A&O</span>
+          <span className="brand-icon">E&O</span>
           <span>EMBER AND ORE</span>
         </div>
 
