@@ -3,7 +3,7 @@ function OurStory({ onBack }: { onBack: () => void }) {
   return (
     <main className="story-page">
       <section className="story-hero">
-        <p className="eyebrow">THE SOUL OF AMBER AND ORE</p>
+        <p className="eyebrow">THE SOUL OF EMBER AND ORE</p>
         <h1>Our Story</h1>
         <p>TIMELESS ELEGANCE · FINE JEWELLERY</p>
       </section>
@@ -16,7 +16,7 @@ function OurStory({ onBack }: { onBack: () => void }) {
           <em>Elegance Is Eternal.</em>
         </h2>
         <p>
-          Amber and Ore was created with a love for timeless
+          Ember and Ore was created with a love for timeless
           design, thoughtful details and meaningful elegance.
           We believe jewellery is more than an accessory —
           it is a part of your story.
