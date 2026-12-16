@@ -215,7 +215,7 @@ function App() {
       <header className="navbar">
         <div className="brand">
           <span className="brand-icon">A&O</span>
-          <span>AMBER AND ORE</span>
+          <span>EMBER AND ORE</span>
         </div>
 
         <nav>
@@ -499,7 +499,7 @@ function App() {
           </h2>
 
           <p>
-            Amber and Ore celebrates the beauty of timeless
+            Ember and Ore celebrates the beauty of timeless
             design and meaningful elegance.
           </p>
         </section>
@@ -517,7 +517,7 @@ function App() {
       </main>
 
       <footer id="contact">
-        <h2>AMBER AND ORE</h2>
+        <h2>EMBER AND ORE</h2>
         <p>TIMELESS ELEGANCE · FINE JEWELLERY</p>
         <p>Home | Shop | Collections | Our Story | Contact</p>
 
@@ -557,7 +557,7 @@ function App() {
           </a>
         </p>
 
-        <p>© 2026 Amber and Ore. All rights reserved.</p>
+        <p>© 2026 Ember and Ore. All rights reserved.</p>
       </footer>
     </div>
   )
