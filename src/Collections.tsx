@@ -38,7 +38,7 @@ function Collections({ onBack }: { onBack: () => void }) {
         {categories.map((category) => (
           <article className="collection-card" key={category.name}>
             <div className="collection-image">
-              <span>A&O</span>
+              <span>E&O</span>
             </div>
             <div className="collection-info">
               <p>{category.count}</p>
