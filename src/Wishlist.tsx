@@ -46,7 +46,7 @@ function Wishlist({
             {items.map((product) => (
               <article className="product-card" key={product.name}>
                 <div className="product-placeholder">
-                  <span>A&O</span>
+                  <span>E&O</span>
                 </div>
                 <p>{product.category}</p>
                 <h3>{product.name}</h3>
