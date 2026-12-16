@@ -71,7 +71,7 @@ function Shop({
         <button className="back-button" onClick={onBack}>
           ← BACK TO HOME
         </button>
-        <p className="eyebrow">THE AMBER AND ORE COLLECTION</p>
+        <p className="eyebrow">THE EMBER AND ORE COLLECTION</p>
         <h1>Shop All</h1>
         <p>Discover jewellery made for every timeless moment.</p>
       </section>
