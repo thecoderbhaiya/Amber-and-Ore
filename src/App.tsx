@@ -35,7 +35,7 @@ function App() {
 
   const [wishlistItems, setWishlistItems] = useState<Product[]>(() => {
     try {
-      const saved = localStorage.getItem('amber-and-ore-wishlist')
+      const saved = localStorage.getItem('ember-and-ore-wishlist') || localStorage.getItem('amber-and-ore-wishlist')
       return saved ? JSON.parse(saved) : []
     } catch {
       return []
@@ -44,7 +44,7 @@ function App() {
 
   const [orders, setOrders] = useState<OrderRecord[]>(() => {
     try {
-      const savedOrders = localStorage.getItem('amber-and-ore-orders')
+      const savedOrders = localStorage.getItem('ember-and-ore-orders') || localStorage.getItem('amber-and-ore-orders')
       return savedOrders ? JSON.parse(savedOrders) : []
     } catch {
       return []
@@ -53,13 +53,13 @@ function App() {
 
   useEffect(() => {
     localStorage.setItem(
-      'amber-and-ore-wishlist',
+      'ember-and-ore-wishlist',
       JSON.stringify(wishlistItems)
     )
   }, [wishlistItems])
 
   useEffect(() => {
-    localStorage.setItem('amber-and-ore-orders', JSON.stringify(orders))
+    localStorage.setItem('ember-and-ore-orders', JSON.stringify(orders))
   }, [orders])
 
   const toggleWishlist = (product: Product) => {
