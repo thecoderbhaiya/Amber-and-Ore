@@ -450,7 +450,7 @@ function App() {
                     className="product-placeholder"
                     style={{ position: 'relative' }}
                   >
-                    <span>A&O</span>
+                    <span>E&O</span>
 
                     <button
                       type="button"
