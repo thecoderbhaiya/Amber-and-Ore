@@ -61,7 +61,7 @@ function Checkout({
       </button>
 
       <div className="checkout-content">
-        <p className="checkout-label">AMBER AND ORE</p>
+        <p className="checkout-label">EMBER AND ORE</p>
 
         {orderPlaced ? (
           <div className="order-success">
