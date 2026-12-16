@@ -41,7 +41,7 @@ function Auth({
       <div className="auth-card">
         <div className="auth-brand">A&O</div>
 
-        <p className="checkout-label">AMBER AND ORE</p>
+        <p className="checkout-label">EMBER AND ORE</p>
 
         <h1>
           {mode === 'signup' ? 'Create Your Account' : 'Welcome Back'}
