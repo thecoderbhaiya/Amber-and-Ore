@@ -7,19 +7,19 @@ function TermsConditions({ onBack }: { onBack: () => void }) {
           ← Back to Home
         </button>
 
-        <p className="policy-eyebrow">AMBER AND ORE</p>
+        <p className="policy-eyebrow">EMBER AND ORE</p>
         <h1>Terms & Conditions</h1>
         <p className="policy-updated">Last updated: December 2026</p>
 
         <p>
-          Welcome to Amber and Ore. By accessing or using our website,
+          Welcome to Ember and Ore. By accessing or using our website,
           you agree to the terms described below.
         </p>
 
         <section>
           <h2>1. About Our Website</h2>
           <p>
-            Amber and Ore is a jewellery website currently being developed.
+            Ember and Ore is a jewellery website currently being developed.
             Some features are for demonstration purposes.
           </p>
         </section>
@@ -52,7 +52,7 @@ function TermsConditions({ onBack }: { onBack: () => void }) {
           <h2>5. Shipping and Returns</h2>
           <p>
             Shipping, cancellation, return and refund arrangements will
-            follow the final official policy published by Amber and Ore.
+            follow the final official policy published by Ember and Ore.
           </p>
         </section>
 
@@ -68,7 +68,7 @@ function TermsConditions({ onBack }: { onBack: () => void }) {
           <h2>7. Intellectual Property</h2>
           <p>
             Website content, branding, design and materials belonging to
-            Amber and Ore may not be copied or commercially used without
+            Ember and Ore may not be copied or commercially used without
             permission.
           </p>
         </section>
