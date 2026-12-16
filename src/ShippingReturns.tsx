@@ -3,7 +3,7 @@ function ShippingReturns({ onBack }: { onBack: () => void }) {
   const sections = [
     {
       title: '1. Shipping Information',
-      text: 'Amber and Ore aims to deliver your jewellery safely and securely. Orders will be processed after successful order confirmation. Shipping availability and serviceability will be confirmed during checkout.',
+      text: 'Ember and Ore aims to deliver your jewellery safely and securely. Orders will be processed after successful order confirmation. Shipping availability and serviceability will be confirmed during checkout.',
     },
     {
       title: '2. Delivery Timeline',
@@ -38,7 +38,7 @@ function ShippingReturns({ onBack }: { onBack: () => void }) {
           ← BACK TO HOME
         </button>
 
-        <p className="eyebrow">AMBER AND ORE CUSTOMER CARE</p>
+        <p className="eyebrow">EMBER AND ORE CUSTOMER CARE</p>
         <h1>Shipping & Returns</h1>
         <p>
           Everything you need to know about receiving and returning your
