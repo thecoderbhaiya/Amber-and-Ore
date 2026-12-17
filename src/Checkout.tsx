@@ -68,7 +68,7 @@ function Checkout({
       if (orderError) throw orderError
       const { error: itemsError } = await supabase.from('order_items').insert(
         items.map(item => {
-          const unitPrice = Number(item.price.replace(/[^\\d.]/g, ''))
+          const unitPrice = Number(item.price.replace(/[^\d.]/g, ''))
           return { order_id: savedOrder.id, product_name: item.name, unit_price: unitPrice,
             quantity: item.quantity, line_total: unitPrice * item.quantity }
         })
