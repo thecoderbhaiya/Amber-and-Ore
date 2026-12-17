@@ -1,34 +1,14 @@
 
 function ShippingReturns({ onBack }: { onBack: () => void }) {
   const sections = [
-    {
-      title: '1. Shipping Information',
-      text: 'Ember and Ore aims to deliver your jewellery safely and securely. Orders will be processed after successful order confirmation. Shipping availability and serviceability will be confirmed during checkout.',
-    },
-    {
-      title: '2. Delivery Timeline',
-      text: 'Delivery timelines may vary depending on your location, product availability and courier service. The estimated delivery timeline will be communicated once our shipping operations are finalized.',
-    },
-    {
-      title: '3. Shipping Charges',
-      text: 'Applicable shipping charges, if any, will be displayed during checkout before an order is confirmed. Any promotional free-shipping offers will be subject to their stated conditions.',
-    },
-    {
-      title: '4. Returns & Exchanges',
-      text: 'Our return and exchange eligibility rules, including the allowed return period and product conditions, are currently being finalized. Please contact our support team before sending any product back.',
-    },
-    {
-      title: '5. Refund Process',
-      text: 'Eligible refunds will be processed after the returned product has been received and inspected. Refund methods and processing timelines will be communicated once the final refund policy is established.',
-    },
-    {
-      title: '6. Damaged or Incorrect Products',
-      text: 'If your order arrives damaged or contains an incorrect item, please contact our support team with your order details and clear photographs of the product and packaging. We will review the issue and guide you through the next steps.',
-    },
-    {
-      title: '7. Need Help?',
-      text: 'For shipping, return or exchange-related questions, please reach out through our Contact page. Keep your order details available so our team can assist you.',
-    },
+    { title: '1. Shipping Information', text: 'Orders are processed after confirmation. Delivery availability and serviceability are checked for the address provided at checkout.' },
+    { title: '2. Delivery Timeline', text: 'Delivery timelines depend on the destination, product availability and courier service. The estimated timeline will be shared after order confirmation.' },
+    { title: '3. Shipping Charges', text: 'Any applicable shipping charges will be shown at checkout before the order is placed. Promotional free-shipping offers are subject to their stated conditions.' },
+    { title: '4. 7-Day Return Window', text: 'Customers may request a return within 7 calendar days from the date the order is delivered. Return requests submitted after this period may not be accepted.' },
+    { title: '5. Return Request & Inspection', text: 'To request a return, contact Ember and Ore through the Contact page and provide your order number and reason for return. Returned items must be sent back for inspection. Please wait for return instructions before shipping an item back.' },
+    { title: '6. Refunds', text: 'Refunds for approved returns will be initiated after the returned item is received and inspected. The refund method and processing timeline will be confirmed by our support team.' },
+    { title: '7. Damaged or Incorrect Products', text: 'If an item arrives damaged or incorrect, contact our support team as soon as possible with your order number and clear photographs of the item and packaging.' },
+    { title: '8. Need Help?', text: 'For shipping, return or exchange questions, use the Contact page and keep your order details available.' },
   ]
 
   return (
@@ -63,12 +43,10 @@ function ShippingReturns({ onBack }: { onBack: () => void }) {
             lineHeight: 1.8,
           }}
         >
-          <strong>Policy information</strong>
+          <strong>7-day return policy</strong>
           <p style={{ marginBottom: 0 }}>
-            This page currently contains draft policy information. Final
-            shipping charges, delivery timelines, return eligibility and
-            refund conditions will be published before the store officially
-            accepts customer orders.
+            Return requests must be raised within 7 calendar days from delivery.
+            Please contact our support team before sending any item back.
           </p>
         </div>
 
