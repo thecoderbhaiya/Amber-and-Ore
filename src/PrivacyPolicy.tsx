@@ -7,11 +7,11 @@ function PrivacyPolicy({ onBack }: { onBack: () => void }) {
     },
     {
       title: '2. Account & Login Information',
-      text: 'Our login and signup screens are currently frontend demonstrations. Real account registration and authentication will be enabled after backend integration. Do not treat the current demo as a fully functioning account service.',
+      text: 'Customers can create an account and sign in using their email address and password. Account access is managed through Supabase Authentication.',
     },
     {
       title: '3. Orders & Shopping Information',
-      text: 'The current website prototype saves wishlist items and order history in your browser using local storage. This information remains on that browser unless browser data is cleared. A future backend may process order and delivery information to fulfil purchases.',
+      text: 'Signed-in customers can access their order history and recently viewed products through their account. Order and account records are stored in the website database and are protected by user-specific access rules.',
     },
     {
       title: '4. Payment Information',
@@ -19,7 +19,7 @@ function PrivacyPolicy({ onBack }: { onBack: () => void }) {
     },
     {
       title: '5. Cookies & Local Storage',
-      text: 'The current prototype uses browser local storage to remember wishlist items and order history. Clearing your browser storage may remove this saved information. Future services may use cookies or similar technologies, with details provided when those features are introduced.',
+      text: 'The website may use browser storage for local shopping preferences and session-related functionality. Account order history and recently viewed records are stored in the database.',
     },
     {
       title: '6. How Information May Be Used',
