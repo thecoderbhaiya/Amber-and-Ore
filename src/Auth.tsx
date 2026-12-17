@@ -3,7 +3,10 @@ import { useState } from 'react'
 export type AuthDetails = {
   name: string
   email: string
-  password: string
+  phone: string
+  otp: string
+  method: 'email' | 'phone'
+  action: 'send' | 'verify'
   mode: 'login' | 'signup'
 }
 
@@ -15,24 +18,39 @@ function Auth({
   onAuthSubmit: (details: AuthDetails) => Promise<void>
 }) {
   const [mode, setMode] = useState<'login' | 'signup'>('signup')
+  const [method, setMethod] = useState<'email' | 'phone'>('email')
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
-  const [password, setPassword] = useState('')
-  const [showPassword, setShowPassword] = useState(false)
+  const [phone, setPhone] = useState('')
+  const [otp, setOtp] = useState('')
+  const [otpSent, setOtpSent] = useState(false)
   const [busy, setBusy] = useState(false)
   const [message, setMessage] = useState('')
 
-  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault()
+  const submit = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault()
     setBusy(true)
     setMessage('')
     try {
-      await onAuthSubmit({ name, email, password, mode })
+      await onAuthSubmit({
+        name, email: email.trim().toLowerCase(), phone: phone.trim(),
+        otp: otp.trim(), method, action: otpSent ? 'verify' : 'send', mode,
+      })
+      if (!otpSent) {
+        setOtpSent(true)
+        setMessage(method === 'email'
+          ? 'Verification code sent. Check your email inbox and spam folder.'
+          : 'OTP request sent. Enter the code received on your phone.')
+      }
     } catch (error) {
-      setMessage(error instanceof Error ? error.message : 'Authentication failed. Please try again.')
+      setMessage(error instanceof Error ? error.message : 'Could not complete authentication. Please try again.')
     } finally {
       setBusy(false)
     }
+  }
+
+  const changeMode = (next: 'login' | 'signup') => {
+    setMode(next); setOtpSent(false); setOtp(''); setMessage('')
   }
 
   return (
@@ -42,31 +60,41 @@ function Auth({
         <div className="auth-brand">E&O</div>
         <p className="checkout-label">EMBER AND ORE</p>
         <h1>{mode === 'signup' ? 'Create Your Account' : 'Welcome Back'}</h1>
-        <p className="auth-description">
-          {mode === 'signup' ? 'Begin your journey into timeless elegance.' : 'Sign in to continue your luxury experience.'}
-        </p>
+        <p className="auth-description">Secure sign-in with a one-time verification code.</p>
         <div className="auth-tabs">
-          <button className={mode === 'login' ? 'active' : ''} onClick={() => { setMode('login'); setMessage('') }} type="button">LOGIN</button>
-          <button className={mode === 'signup' ? 'active' : ''} onClick={() => { setMode('signup'); setMessage('') }} type="button">CREATE ACCOUNT</button>
+          <button className={mode === 'login' ? 'active' : ''} onClick={() => changeMode('login')} type="button">LOGIN</button>
+          <button className={mode === 'signup' ? 'active' : ''} onClick={() => changeMode('signup')} type="button">CREATE ACCOUNT</button>
         </div>
-        <form className="auth-form" onSubmit={handleSubmit}>
+        <div className="auth-tabs">
+          <button className={method === 'email' ? 'active' : ''} onClick={() => { setMethod('email'); setOtpSent(false); setOtp(''); setMessage('') }} type="button">EMAIL OTP</button>
+          <button className={method === 'phone' ? 'active' : ''} onClick={() => { setMethod('phone'); setOtpSent(false); setOtp(''); setMessage('') }} type="button">MOBILE OTP</button>
+        </div>
+        <form className="auth-form" onSubmit={submit}>
           {mode === 'signup' && <>
             <label>FULL NAME</label>
-            <input type="text" placeholder="Enter your full name" value={name} onChange={e => setName(e.target.value)} required />
+            <input type="text" placeholder="Enter your full name" value={name} onChange={e => setName(e.target.value)} required disabled={otpSent} />
           </>}
-          <label>EMAIL ADDRESS</label>
-          <input type="email" placeholder="Enter your email address" value={email} onChange={e => setEmail(e.target.value)} required />
-          <label>PASSWORD</label>
-          <input type={showPassword ? 'text' : 'password'} placeholder="Enter your password" value={password} onChange={e => setPassword(e.target.value)} minLength={8} required />
-          <label className="show-password">
-            <input type="checkbox" checked={showPassword} onChange={e => setShowPassword(e.target.checked)} /> Show password
-          </label>
-          {message && <p role="alert" className="auth-description">{message}</p>}
-          <button className="auth-submit" type="submit" disabled={busy}>{busy ? 'PLEASE WAIT…' : mode === 'signup' ? 'CREATE ACCOUNT' : 'SIGN IN'}</button>
+          {method === 'email' ? <>
+            <label>EMAIL ADDRESS</label>
+            <input type="email" placeholder="Enter your email address" value={email} onChange={e => setEmail(e.target.value)} required disabled={otpSent} />
+          </> : <>
+            <label>MOBILE NUMBER (WITH COUNTRY CODE)</label>
+            <input type="tel" placeholder="+91 9876543210" value={phone} onChange={e => setPhone(e.target.value)} required disabled={otpSent} />
+            <p className="auth-description">Use international format, for example +91 for India.</p>
+          </>}
+          {otpSent && <>
+            <label>6-DIGIT VERIFICATION CODE</label>
+            <input type="text" inputMode="numeric" autoComplete="one-time-code" placeholder="Enter OTP" value={otp} onChange={e => setOtp(e.target.value.replace(/\D/g, '').slice(0, 6))} minLength={6} maxLength={6} required />
+          </>}
+          {message && <p role="status" className="auth-description">{message}</p>}
+          <button className="auth-submit" type="submit" disabled={busy}>
+            {busy ? 'PLEASE WAIT…' : otpSent ? 'VERIFY & CONTINUE' : 'SEND VERIFICATION CODE'}
+          </button>
+          {otpSent && <button className="auth-submit" type="button" onClick={() => { setOtpSent(false); setOtp(''); setMessage('') }}>CHANGE {method === 'email' ? 'EMAIL' : 'NUMBER'}</button>}
         </form>
         <p className="auth-switch">
           {mode === 'signup' ? 'Already have an account?' : "Don't have an account?"}
-          <button type="button" onClick={() => { setMode(mode === 'signup' ? 'login' : 'signup'); setMessage('') }}>{mode === 'signup' ? 'LOGIN' : 'SIGN UP'}</button>
+          <button type="button" onClick={() => changeMode(mode === 'signup' ? 'login' : 'signup')}>{mode === 'signup' ? 'LOGIN' : 'SIGN UP'}</button>
         </p>
         <p className="auth-footer">TIMELESS ELEGANCE · FINE JEWELLERY</p>
       </div>
