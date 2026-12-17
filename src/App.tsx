@@ -105,15 +105,15 @@ function App() {
         options: { data: { full_name: details.name } },
       })
       if (error) throw error
+      if (!data.session) {
+        window.alert('Account created. Please check your email and verify your account before signing in.')
+        return
+      }
       if (data.user) {
         const { error: profileError } = await supabase.from('profiles').upsert({
           id: data.user.id, full_name: details.name,
         })
         if (profileError) throw profileError
-      }
-      if (!data.session) {
-        window.alert('Account created. Please check your email and verify your account before signing in.')
-        return
       }
     } else {
       const { error } = await supabase.auth.signInWithPassword({
