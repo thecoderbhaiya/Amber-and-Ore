@@ -72,6 +72,30 @@ function App() {
       .eq('user_id', authUser.id).order('viewed_at', { ascending: false }).limit(20)
       .then(({ data }) => setRecentlyViewed(data ?? []))
   }, [authUser])
+  useEffect(() => {
+    if (!authUser) { setOrders([]); return }
+    supabase.from('orders')
+      .select('order_number,total_amount,shipping_address,created_at,order_items(product_name,unit_price,quantity)')
+      .eq('user_id', authUser.id).order('created_at', { ascending: false })
+      .then(({ data, error }) => {
+        if (error || !data) return
+        setOrders(data.map((row: any) => ({
+          orderId: row.order_number,
+          name: row.shipping_address?.name ?? '',
+          phone: row.shipping_address?.phone ?? '',
+          address: row.shipping_address?.address ?? '',
+          city: row.shipping_address?.city ?? '',
+          pincode: row.shipping_address?.pincode ?? '',
+          totalPrice: Number(row.total_amount),
+          date: new Date(row.created_at).toLocaleDateString('en-IN'),
+          items: (row.order_items ?? []).map((item: any) => ({
+            name: item.product_name, category: 'JEWELLERY',
+            price: '₹' + Number(item.unit_price).toLocaleString('en-IN'),
+            quantity: item.quantity,
+          })),
+        })))
+      })
+  }, [authUser])
 
   const handleAuthSubmit = async (details: AuthDetails) => {
     if (details.mode === 'signup') {
@@ -254,6 +278,8 @@ function App() {
         onBack={() => setCurrentPage('cart')}
         items={cartItems}
         onOrderPlaced={saveOrder}
+        userId={authUser?.id ?? null}
+        onRequireAuth={() => setCurrentPage('auth')}
       />
     )
   }
