@@ -132,28 +132,39 @@ function App() {
   }, [authUser])
 
   const handleAuthSubmit = async (details: AuthDetails) => {
-    if (details.mode === 'signup') {
-      const { data, error } = await supabase.auth.signUp({
-        email: details.email,
-        password: details.password,
-        options: { data: { full_name: details.name } },
-      })
-      if (error) throw error
-      if (!data.session) {
-        window.alert('Account created. Please check your email and verify your account before signing in.')
-        return
-      }
-      if (data.user) {
-        const { error: profileError } = await supabase.from('profiles').upsert({
-          id: data.user.id, full_name: details.name,
+    if (details.action === 'send') {
+      if (details.method === 'email') {
+        const { error } = await supabase.auth.signInWithOtp({
+          email: details.email,
+          options: {
+            shouldCreateUser: details.mode === 'signup',
+            ...(details.mode === 'signup' ? { data: { full_name: details.name } } : {}),
+          },
         })
-        if (profileError) throw profileError
+        if (error) throw error
+      } else {
+        const { error } = await supabase.auth.signInWithOtp({
+          phone: details.phone,
+          options: {
+            shouldCreateUser: details.mode === 'signup',
+            ...(details.mode === 'signup' ? { data: { full_name: details.name } } : {}),
+          },
+        })
+        if (error) throw error
       }
-    } else {
-      const { error } = await supabase.auth.signInWithPassword({
-        email: details.email, password: details.password,
-      })
-      if (error) throw error
+      return
+    }
+
+    const { data, error } = details.method === 'email'
+      ? await supabase.auth.verifyOtp({ email: details.email, token: details.otp, type: 'email' })
+      : await supabase.auth.verifyOtp({ phone: details.phone, token: details.otp, type: 'sms' })
+    if (error) throw error
+    if (!data.session) throw new Error('Verification did not create a session. Please request a new code.')
+    if (data.user && details.mode === 'signup') {
+      const { error: profileError } = await supabase.from('profiles').upsert({
+        id: data.user.id, full_name: details.name,
+      }, { onConflict: 'id' })
+      if (profileError) throw profileError
     }
     setCurrentPage('account')
   }
