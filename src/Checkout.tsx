@@ -1,6 +1,7 @@
 
 import { useState } from 'react'
 import type { OrderRecord } from './Account'
+import { supabase } from './supabase'
 
 type CheckoutItem = {
   name: string
@@ -13,13 +14,19 @@ function Checkout({
   onBack,
   items,
   onOrderPlaced,
+  userId,
+  onRequireAuth,
 }: {
   onBack: () => void
   items: CheckoutItem[]
   onOrderPlaced: (order: OrderRecord) => void
+  userId: string | null
+  onRequireAuth: () => void
 }) {
   const [orderPlaced, setOrderPlaced] = useState(false)
   const [orderId, setOrderId] = useState('')
+  const [saving, setSaving] = useState(false)
+  const [errorMessage, setErrorMessage] = useState('')
 
   const [name, setName] = useState('')
   const [phone, setPhone] = useState('')
@@ -32,8 +39,11 @@ function Checkout({
     return total + price * item.quantity
   }, 0)
 
-  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault()
+    if (!userId) { window.alert('Please sign in before placing an order.'); onRequireAuth(); return }
+    setSaving(true)
+    setErrorMessage('')
 
     const newOrderId = 'AO' + Date.now().toString().slice(-8)
 
@@ -49,9 +59,27 @@ function Checkout({
       items: items.map((item) => ({ ...item })),
     }
 
-    onOrderPlaced(newOrder)
-    setOrderId(newOrderId)
-    setOrderPlaced(true)
+    try {
+      const { data: savedOrder, error: orderError } = await supabase.from('orders').insert({
+        user_id: userId, order_number: newOrderId, subtotal: totalPrice,
+        shipping_amount: 0, total_amount: totalPrice,
+        shipping_address: { name, phone, address, city, pincode },
+      }).select('id').single()
+      if (orderError) throw orderError
+      const { error: itemsError } = await supabase.from('order_items').insert(
+        items.map(item => {
+          const unitPrice = Number(item.price.replace(/[^\\d.]/g, ''))
+          return { order_id: savedOrder.id, product_name: item.name, unit_price: unitPrice,
+            quantity: item.quantity, line_total: unitPrice * item.quantity }
+        })
+      )
+      if (itemsError) throw itemsError
+      onOrderPlaced(newOrder)
+      setOrderId(newOrderId)
+      setOrderPlaced(true)
+    } catch (error) {
+      setErrorMessage(error instanceof Error ? error.message : 'Could not save your order. Please try again.')
+    } finally { setSaving(false) }
   }
 
   return (
@@ -125,7 +153,7 @@ function Checkout({
               </div>
             </div>
 
-            <form className="checkout-form" onSubmit={handleSubmit}>
+            <form className="checkout-form" onSubmit={handleSubmit}>\n              {errorMessage && <p role="alert">{errorMessage}</p>}
               <label>FULL NAME</label>
               <input
                 type="text"
@@ -174,7 +202,7 @@ function Checkout({
                 required
               />
 
-              <button type="submit">PLACE ORDER</button>
+              <button type="submit" disabled={saving}>{saving ? "SAVING ORDER…" : "PLACE ORDER"}</button>
             </form>
           </>
         )}
