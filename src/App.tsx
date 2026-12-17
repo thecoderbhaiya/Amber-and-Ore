@@ -12,7 +12,9 @@ import Contact from './contact'
 import Cart from './Cart'
 import Checkout from './Checkout'
 import Account, { type OrderRecord } from './Account'
-import Auth from './Auth'
+import Auth, { type AuthDetails } from './Auth'
+import { supabase } from './supabase'
+import type { User } from '@supabase/supabase-js'
 
 const products = [
   { name: 'Golden Elegance Necklace', category: 'NECKLACES', price: '₹4,999' },
@@ -32,6 +34,8 @@ function App() {
   const [cartItems, setCartItems] = useState<CartProduct[]>([])
   const [showSearch, setShowSearch] = useState(false)
   const [globalSearch, setGlobalSearch] = useState('')
+  const [authUser, setAuthUser] = useState<User | null>(null)
+  const [recentlyViewed, setRecentlyViewed] = useState<{ product_name: string; category: string; price: number; viewed_at: string }[]>([])
 
   const [wishlistItems, setWishlistItems] = useState<Product[]>(() => {
     try {
@@ -50,6 +54,66 @@ function App() {
       return []
     }
   })
+
+  useEffect(() => {
+    let mounted = true
+    supabase.auth.getSession().then(({ data }) => {
+      if (mounted) setAuthUser(data.session?.user ?? null)
+    })
+    const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => {
+      setAuthUser(session?.user ?? null)
+    })
+    return () => { mounted = false; listener.subscription.unsubscribe() }
+  }, [])
+
+  useEffect(() => {
+    if (!authUser) { setRecentlyViewed([]); return }
+    supabase.from('recently_viewed').select('product_name,category,price,viewed_at')
+      .eq('user_id', authUser.id).order('viewed_at', { ascending: false }).limit(20)
+      .then(({ data }) => setRecentlyViewed(data ?? []))
+  }, [authUser])
+
+  const handleAuthSubmit = async (details: AuthDetails) => {
+    if (details.mode === 'signup') {
+      const { data, error } = await supabase.auth.signUp({
+        email: details.email,
+        password: details.password,
+        options: { data: { full_name: details.name } },
+      })
+      if (error) throw error
+      if (data.user) {
+        const { error: profileError } = await supabase.from('profiles').upsert({
+          id: data.user.id, full_name: details.name,
+        })
+        if (profileError) throw profileError
+      }
+      if (!data.session) {
+        window.alert('Account created. Please check your email and verify your account before signing in.')
+        return
+      }
+    } else {
+      const { error } = await supabase.auth.signInWithPassword({
+        email: details.email, password: details.password,
+      })
+      if (error) throw error
+    }
+    setCurrentPage('account')
+  }
+
+  const trackRecentlyViewed = async (product: Product) => {
+    if (!authUser) return
+    const price = Number(product.price.replace(/[^\\d.]/g, ''))
+    const { error } = await supabase.from('recently_viewed').upsert({
+      user_id: authUser.id, product_name: product.name, category: product.category,
+      price, viewed_at: new Date().toISOString(),
+    }, { onConflict: 'user_id,product_name' })
+    if (!error) {
+      const { data } = await supabase.from('recently_viewed')
+        .select('product_name,category,price,viewed_at').eq('user_id', authUser.id)
+        .order('viewed_at', { ascending: false }).limit(20)
+      setRecentlyViewed(data ?? [])
+    }
+  }
 
   useEffect(() => {
     localStorage.setItem(
@@ -120,11 +184,7 @@ function App() {
     return (
       <Auth
         onBack={() => setCurrentPage('home')}
-        onAuthSubmit={() => {
-          window.alert(
-            'Login/Signup design is ready. Real account authentication will be enabled after backend connection.'
-          )
-        }}
+        onAuthSubmit={handleAuthSubmit}
       />
     )
   }
@@ -136,6 +196,7 @@ function App() {
         initialSearch={globalSearch}
         wishlistItems={wishlistItems}
         onToggleWishlist={toggleWishlist}
+        onViewed={trackRecentlyViewed}
       />
     )
   }
@@ -202,6 +263,9 @@ function App() {
       <Account
         onBack={() => setCurrentPage('home')}
         orders={orders}
+        recentlyViewed={recentlyViewed}
+        userEmail={authUser?.email ?? ''}
+        onSignOut={async () => { await supabase.auth.signOut(); setCurrentPage('home') }}
       />
     )
   }
