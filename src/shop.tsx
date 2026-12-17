@@ -23,11 +23,13 @@ function Shop({
   initialSearch = '',
   wishlistItems,
   onToggleWishlist,
+  onViewed,
 }: {
   onBack: () => void
   initialSearch?: string
   wishlistItems: Product[]
   onToggleWishlist: (product: Product) => void
+  onViewed: (product: Product) => void
 }) {
   const [search, setSearch] = useState(initialSearch)
   const [category, setCategory] = useState('ALL')
@@ -136,7 +138,7 @@ function Shop({
               )
 
               return (
-                <article className="product-card" key={product.name}>
+                <article className="product-card" key={product.name} onClick={() => onViewed(product)}>
                   <div
                     className="product-placeholder"
                     style={{ position: 'relative' }}
