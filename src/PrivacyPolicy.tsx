@@ -1,134 +1,41 @@
-
 function PrivacyPolicy({ onBack }: { onBack: () => void }) {
   const sections = [
-    {
-      title: '1. Information We Collect',
-      text: 'Depending on the features you use, information may include your name, email address, phone number, delivery details and order information. Only information needed to operate the relevant website features should be collected.',
-    },
-    {
-      title: '2. Account & Login Information',
-      text: 'Customers can create an account and sign in using their email address and password. Account access is managed through Supabase Authentication.',
-    },
-    {
-      title: '3. Orders & Shopping Information',
-      text: 'Signed-in customers can access their order history and recently viewed products through their account. Order and account records are stored in the website database and are protected by user-specific access rules.',
-    },
-    {
-      title: '4. Payment Information',
-      text: 'Online payment processing has not yet been integrated into this website prototype. Do not enter or share card details, banking passwords, UPI PINs or other confidential payment credentials through the current demo.',
-    },
-    {
-      title: '5. Cookies & Local Storage',
-      text: 'The website may use browser storage for local shopping preferences and session-related functionality. Account order history and recently viewed records are stored in the database.',
-    },
-    {
-      title: '6. How Information May Be Used',
-      text: 'Information collected through future active services may be used to manage customer accounts, process orders, arrange delivery, respond to support requests and improve the shopping experience.',
-    },
-    {
-      title: '7. Data Security',
-      text: 'We intend to use appropriate technical and organisational safeguards when customer data services are enabled. No method of electronic storage or transmission can be guaranteed to be completely secure.',
-    },
-    {
-      title: '8. Sharing of Information',
-      text: 'If order fulfilment services are introduced, relevant information may need to be shared with service providers such as delivery or payment partners. We will update this policy to explain applicable sharing practices before those services are launched.',
-    },
-    {
-      title: '9. Your Privacy Choices',
-      text: 'You may clear the current prototype’s saved wishlist and order history through your browser storage settings. Once account and backend services are introduced, the process for accessing, correcting or requesting deletion of personal information will be explained here.',
-    },
-    {
-      title: '10. Policy Updates',
-      text: 'This policy may be updated when new website features and customer services are introduced. The latest version will be published on this page.',
-    },
-    {
-      title: '11. Contact Us',
-      text: 'For questions about this draft privacy policy, please use the Contact page on Ember and Ore.',
-    },
+    { title: '1. Information We Collect', text: 'Depending on the features you use, we may collect your name, email address, phone number, delivery address, order details, newsletter subscription and basic website usage information.' },
+    { title: '2. Accounts & Authentication', text: 'The website code supports account registration and sign-in using one-time verification codes sent by email or, when an SMS provider is configured, mobile number. Authentication is provided by Supabase. Email and mobile verification availability depends on the live provider configuration.' },
+    { title: '3. Orders & Shopping Activity', text: 'When an authenticated customer places an order, the checkout code saves order and item details to the Supabase database. Account order history and recently viewed products are designed to be associated with the signed-in customer. Some shopping preferences, including the current cart and wishlist, are presently stored in the browser on that device.' },
+    { title: '4. Payments', text: 'Online payment processing has not yet been integrated. Orders placed in the current build are not proof of successful payment. Do not enter card numbers, banking passwords, UPI PINs or other payment credentials into this website.' },
+    { title: '5. Newsletter', text: 'If you subscribe, your email address is stored in the newsletter subscriber database so that updates may be sent when a mailing service is configured.' },
+    { title: '6. How Information Is Used', text: 'Information may be used to create and secure accounts, manage shopping activity, record orders, arrange delivery, respond to customer support requests and improve website functionality.' },
+    { title: '7. Storage & Service Providers', text: 'The project uses Supabase for authentication and database services. Browser local storage is used for selected shopping preferences. Email delivery, payment and fulfilment providers will be identified here when they are selected and enabled.' },
+    { title: '8. Data Security', text: 'Database row-level security policies are configured to restrict account records to their owners. We continue to test the application and its access controls. No internet transmission or storage method can be guaranteed completely secure.' },
+    { title: '9. Your Choices & Requests', text: 'You may contact Ember and Ore through the Contact page to request access, correction or deletion of personal information. Some locally stored cart or wishlist data can also be cleared through your browser settings.' },
+    { title: '10. Policy Changes', text: 'This policy will be updated as new services are enabled. The version published on this page is the version intended to apply to the current website build.' },
+    { title: '11. Contact', text: 'For privacy questions or requests, please use the Contact page on Ember and Ore.' },
   ]
-
   return (
     <main className="shop-page">
       <section className="shop-heading">
-        <button className="back-button" onClick={onBack}>
-          ← BACK TO HOME
-        </button>
-
+        <button className="back-button" onClick={onBack}>← BACK TO HOME</button>
         <p className="eyebrow">EMBER AND ORE CUSTOMER CARE</p>
         <h1>Privacy Policy</h1>
-        <p>Your privacy matters. Learn how information is handled on our website.</p>
+        <p>How information is handled on the current Ember and Ore website.</p>
       </section>
-
-      <section
-        style={{
-          maxWidth: '900px',
-          margin: '0 auto',
-          padding: '20px 7% 80px',
-        }}
-      >
-        <div
-          style={{
-            background: '#f3eee5',
-            border: '1px solid #d8c5a5',
-            padding: '22px',
-            marginBottom: '30px',
-            color: '#514638',
-            lineHeight: 1.8,
-          }}
-        >
-          <strong>Important: Website prototype</strong>
-          <p style={{ marginBottom: 0 }}>
-            Ember and Ore is currently being developed. Login, backend
-            customer accounts and online payment processing are not yet
-            active. This page describes the current prototype and planned
-            practices; it is not a final legal policy.
-          </p>
+      <section style={{ maxWidth: '900px', margin: '0 auto', padding: '20px 7% 80px' }}>
+        <div style={{ background: '#f3eee5', border: '1px solid #d8c5a5', padding: '22px', marginBottom: '30px', color: '#514638', lineHeight: 1.8 }}>
+          <strong>Development notice</strong>
+          <p style={{ marginBottom: 0 }}>This is a working policy draft for the current website build, not legal advice. Before public commercial launch, confirm the business identity, contact details, retention periods, applicable law and all active service providers with a qualified legal professional.</p>
         </div>
-
-        {sections.map((section) => (
-          <article
-            key={section.title}
-            style={{
-              padding: '25px 0',
-              borderBottom: '1px solid #dfd5c6',
-            }}
-          >
-            <h2
-              style={{
-                color: '#8c6b3e',
-                fontFamily: 'Georgia, serif',
-                fontSize: '23px',
-                marginBottom: '12px',
-              }}
-            >
-              {section.title}
-            </h2>
-
-            <p
-              style={{
-                color: '#62594e',
-                lineHeight: 1.9,
-                fontSize: '15px',
-                margin: 0,
-              }}
-            >
-              {section.text}
-            </p>
+        {sections.map(section => (
+          <article key={section.title} style={{ padding: '25px 0', borderBottom: '1px solid #dfd5c6' }}>
+            <h2 style={{ color: '#8c6b3e', fontFamily: 'Georgia, serif', fontSize: '23px', marginBottom: '12px' }}>{section.title}</h2>
+            <p style={{ color: '#62594e', lineHeight: 1.9, fontSize: '15px', margin: 0 }}>{section.text}</p>
           </article>
         ))}
-
         <div style={{ textAlign: 'center', marginTop: '35px' }}>
-          <button
-            className="add-to-bag"
-            onClick={onBack}
-            style={{ padding: '14px 28px' }}
-          >
-            BACK TO HOME
-          </button>
+          <button className="add-to-bag" onClick={onBack} style={{ padding: '14px 28px' }}>BACK TO HOME</button>
         </div>
       </section>
     </main>
   )
 }
-
 export default PrivacyPolicy
