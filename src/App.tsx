@@ -72,6 +72,19 @@ function App() {
       .eq('user_id', authUser.id).order('viewed_at', { ascending: false }).limit(20)
       .then(({ data }) => setRecentlyViewed(data ?? []))
   }, [authUser])
+
+  useEffect(() => {
+    if (!authUser) return
+    const fullName = authUser.user_metadata?.full_name
+    if (typeof fullName === 'string' && fullName.trim()) {
+      supabase.from('profiles').upsert({
+        id: authUser.id,
+        full_name: fullName.trim(),
+      }, { onConflict: 'id' }).then(({ error }) => {
+        if (error) console.error('Profile sync failed:', error.message)
+      })
+    }
+  }, [authUser])
   useEffect(() => {
     if (!authUser) { setOrders([]); return }
     supabase.from('orders')
@@ -535,7 +548,7 @@ function App() {
               )
 
               return (
-                <article className="product-card" key={product.name}>
+                <article className="product-card" key={product.name} onClick={() => trackRecentlyViewed(product)}>
                   <div
                     className="product-placeholder"
                     style={{ position: 'relative' }}
