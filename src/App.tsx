@@ -6,6 +6,7 @@ import Wishlist from './Wishlist'
 import FAQ from './FAQ'
 import ShippingReturns from './ShippingReturns'
 import PrivacyPolicy from './PrivacyPolicy'
+import Terms from './Terms'
 import Collections from './Collections'
 import OurStory from './Ourstory'
 import Contact from './contact'
@@ -291,6 +292,10 @@ function App() {
 
   if (currentPage === 'privacy') {
     return <PrivacyPolicy onBack={() => setCurrentPage('home')} />
+  }
+
+  if (currentPage === 'terms') {
+    return <Terms onBack={() => setCurrentPage('home')} />
   }
 
   if (currentPage === 'collections') {
@@ -698,6 +703,12 @@ function App() {
             }}
           >
             Privacy Policy
+          </a>
+        </p>
+
+        <p>
+          <a href="#terms" onClick={(e) => { e.preventDefault(); setCurrentPage('terms') }}>
+            Terms & Conditions
           </a>
         </p>
 
