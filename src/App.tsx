@@ -126,7 +126,7 @@ function App() {
 
   const trackRecentlyViewed = async (product: Product) => {
     if (!authUser) return
-    const price = Number(product.price.replace(/[^\\d.]/g, ''))
+    const price = Number(product.price.replace(/[^\d.]/g, ''))
     const { error } = await supabase.from('recently_viewed').upsert({
       user_id: authUser.id, product_name: product.name, category: product.category,
       price, viewed_at: new Date().toISOString(),
