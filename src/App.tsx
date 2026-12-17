@@ -36,6 +36,27 @@ function App() {
   const [globalSearch, setGlobalSearch] = useState('')
   const [authUser, setAuthUser] = useState<User | null>(null)
   const [recentlyViewed, setRecentlyViewed] = useState<{ product_name: string; category: string; price: number; viewed_at: string }[]>([])
+  const [newsletterEmail, setNewsletterEmail] = useState('')
+  const [newsletterMessage, setNewsletterMessage] = useState('')
+  const [newsletterBusy, setNewsletterBusy] = useState(false)
+
+  const handleNewsletterSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault()
+    const email = newsletterEmail.trim().toLowerCase()
+    if (!email) return
+    setNewsletterBusy(true)
+    setNewsletterMessage('')
+    const { error } = await supabase.from('newsletter_subscribers').insert({ email })
+    if (error) {
+      setNewsletterMessage(error.code === '23505'
+        ? 'This email is already subscribed.'
+        : 'Subscription could not be completed. Please try again.')
+    } else {
+      setNewsletterMessage('Thank you for subscribing!')
+      setNewsletterEmail('')
+    }
+    setNewsletterBusy(false)
+  }
 
   const [wishlistItems, setWishlistItems] = useState<Product[]>(() => {
     try {
@@ -612,10 +633,19 @@ function App() {
           <h2>A Little Luxury In Your Inbox.</h2>
           <p>Discover new collections, stories and exclusive updates.</p>
 
-          <form onSubmit={(e) => e.preventDefault()}>
-            <input type="email" placeholder="Enter your email address" />
-            <button type="submit">SUBSCRIBE</button>
+          <form onSubmit={handleNewsletterSubmit}>
+            <input
+              type="email"
+              placeholder="Enter your email address"
+              value={newsletterEmail}
+              onChange={(event) => setNewsletterEmail(event.target.value)}
+              required
+            />
+            <button type="submit" disabled={newsletterBusy}>
+              {newsletterBusy ? 'PLEASE WAIT…' : 'SUBSCRIBE'}
+            </button>
           </form>
+          {newsletterMessage && <p role="status">{newsletterMessage}</p>}
         </section>
       </main>
 
