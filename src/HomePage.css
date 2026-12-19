@@ -1,0 +1,712 @@
+
+/* ==========================================
+   EMBER AND ORE — HOMEPAGE DESIGN
+   Hybrid Luxury: Black, Ivory, Champagne Gold
+========================================== */
+
+.website {
+  --eo-black: #15130f;
+  --eo-ivory: #f7f4ee;
+  --eo-gold: #c5a46d;
+  --eo-gold-light: #e0c99d;
+  --eo-muted: #81796d;
+  background: var(--eo-ivory);
+  color: var(--eo-black);
+}
+
+/* Announcement */
+.website .announcement {
+  background: var(--eo-black);
+  color: var(--eo-gold-light);
+  text-align: center;
+  padding: 12px;
+  font-size: 10px;
+  letter-spacing: 2px;
+}
+
+/* Navbar */
+.website .navbar {
+  background: var(--eo-ivory);
+  border-bottom: 1px solid rgba(197,164,109,.3);
+  padding: 18px 5%;
+  position: relative;
+  z-index: 10;
+}
+
+.website .brand {
+  color: var(--eo-black);
+  letter-spacing: 2px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.website .brand-icon {
+  color: #a47c3e;
+  font-family: "Cormorant Garamond", serif;
+  font-size: 25px;
+}
+
+.website .navbar nav a {
+  color: var(--eo-black);
+  text-decoration: none;
+  transition: color .25s ease;
+}
+
+.website .navbar nav a:hover {
+  color: #a47c3e;
+}
+
+.website .nav-icons button {
+  color: #a47c3e !important;
+}
+
+/* Hero */
+.website .hero {
+  min-height: 690px;
+  padding: 90px 7%;
+  display: flex;
+  align-items: center;
+  background-color: #171511;
+  background-position: center;
+  background-size: cover;
+  position: relative;
+  overflow: hidden;
+}
+
+.website .hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    rgba(12,11,9,.88),
+    rgba(12,11,9,.55) 52%,
+    rgba(12,11,9,.12)
+  );
+  pointer-events: none;
+}
+
+.website .hero-content {
+  position: relative;
+  z-index: 1;
+  max-width: 720px;
+}
+
+.website .hero-content p:first-child,
+.website .eyebrow {
+  color: var(--eo-gold);
+  font-size: 10px;
+  letter-spacing: 3px;
+  font-weight: 600;
+}
+
+.website .hero h1 {
+  color: #fffaf1;
+  font-family: "Cormorant Garamond", serif;
+  font-size: clamp(50px, 7vw, 88px);
+  line-height: .98;
+  font-weight: 400;
+  margin: 22px 0;
+}
+
+.website .hero h1 em,
+.website .story h2 em {
+  color: var(--eo-gold-light);
+  font-weight: 400;
+}
+
+.website .hero-content p:nth-of-type(2) {
+  color: rgba(255,250,241,.82);
+  max-width: 480px;
+  line-height: 1.9;
+  font-size: 14px;
+}
+
+.website .gold-button {
+  display: inline-block;
+  margin-top: 25px;
+  padding: 16px 30px;
+  background: var(--eo-gold);
+  color: #171511;
+  border: 1px solid var(--eo-gold);
+  text-decoration: none;
+  letter-spacing: 1.5px;
+  font-size: 11px;
+  transition: all .3s ease;
+}
+
+.website .gold-button:hover {
+  background: transparent;
+  color: var(--eo-gold-light);
+}
+
+/* Collections */
+.website .collections {
+  padding: 90px 6%;
+  background: var(--eo-ivory);
+  text-align: center;
+}
+
+.website .collections h2,
+.website .featured h2,
+.website .newsletter h2 {
+  font-family: "Cormorant Garamond", serif;
+  font-size: clamp(36px, 5vw, 54px);
+  font-weight: 400;
+  margin-top: 12px;
+}
+
+.website .category-grid {
+  gap: 22px;
+  margin-top: 42px;
+}
+
+.website .category {
+  min-height: 230px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: linear-gradient(145deg, #e9dfce, #d4c2a3);
+  border: 1px solid rgba(197,164,109,.35);
+  color: #211b13;
+  font-family: "Cormorant Garamond", serif;
+  font-size: 29px;
+  letter-spacing: 2px;
+  transition: transform .35s ease, box-shadow .35s ease;
+}
+
+.website .category:hover {
+  transform: translateY(-7px);
+  box-shadow: 0 18px 38px rgba(40,30,15,.12);
+}
+
+/* Featured products */
+.website .featured {
+  padding: 90px 6%;
+  background: #eee8dc;
+  text-align: center;
+}
+
+.website .product-grid {
+  gap: 24px;
+  margin-top: 42px;
+}
+
+.website .product-card {
+  background: #fbf9f5;
+  border: 1px solid rgba(197,164,109,.25);
+  padding-bottom: 22px;
+  overflow: hidden;
+  transition: transform .3s ease, box-shadow .3s ease;
+}
+
+.website .product-card:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 16px 35px rgba(30,25,17,.1);
+}
+
+.website .product-placeholder {
+  min-height: 270px;
+  aspect-ratio: 4 / 5;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(145deg, #e6ddcf, #cbb994);
+  color: rgba(80,59,30,.65);
+  font-family: "Cormorant Garamond", serif;
+  font-size: 48px;
+  letter-spacing: 4px;
+}
+
+.website .product-card > p {
+  color: #98794c;
+  font-size: 10px;
+  letter-spacing: 2px;
+  margin: 20px 10px 8px;
+}
+
+.website .product-card h3 {
+  font-family: "Cormorant Garamond", serif;
+  font-size: 23px;
+  font-weight: 500;
+  margin: 8px;
+}
+
+.website .product-card strong {
+  display: block;
+  color: #8b7148;
+  margin: 12px;
+}
+
+.website .product-card .add-to-bag {
+  background: var(--eo-black);
+  border: 1px solid var(--eo-black);
+  color: white;
+  padding: 12px 20px;
+  font-size: 10px;
+  letter-spacing: 1.5px;
+  transition: all .3s ease;
+}
+
+.website .product-card .add-to-bag:hover {
+  background: var(--eo-gold);
+  border-color: var(--eo-gold);
+  color: var(--eo-black);
+}
+
+/* Story */
+.website .story {
+  background: var(--eo-black);
+  color: var(--eo-ivory);
+  padding: 100px 8%;
+}
+
+.website .story h2 {
+  color: var(--eo-ivory);
+  font-family: "Cormorant Garamond", serif;
+  font-size: clamp(38px, 5vw, 58px);
+  font-weight: 400;
+  line-height: 1.15;
+}
+
+.website .story > p:last-child {
+  color: rgba(247,244,238,.75);
+  max-width: 650px;
+  line-height: 2;
+}
+
+/* Newsletter */
+.website .newsletter {
+  background: var(--eo-ivory);
+  text-align: center;
+  padding: 85px 6%;
+}
+
+.website .newsletter > p:not(.eyebrow) {
+  color: var(--eo-muted);
+  line-height: 1.8;
+}
+
+.website .newsletter input {
+  background: transparent;
+  border: 1px solid rgba(197,164,109,.6);
+  padding: 14px;
+  min-width: 240px;
+  outline: none;
+}
+
+.website .newsletter button {
+  background: var(--eo-black);
+  color: var(--eo-gold-light);
+  border: 1px solid var(--eo-black);
+  padding: 15px 24px;
+  font-size: 10px;
+  letter-spacing: 1px;
+  cursor: pointer;
+}
+
+.website .newsletter button:hover {
+  background: var(--eo-gold);
+  color: var(--eo-black);
+}
+
+/* Footer */
+.website footer {
+  background: var(--eo-black);
+  color: var(--eo-ivory);
+  padding: 60px 6% 30px;
+}
+
+.website footer h2 {
+  color: var(--eo-gold-light);
+  font-family: "Cormorant Garamond", serif;
+  font-weight: 400;
+  letter-spacing: 3px;
+}
+
+.website footer p {
+  color: rgba(247,244,238,.7);
+}
+
+.website footer a {
+  color: var(--eo-gold-light);
+  text-decoration: none;
+}
+
+.website footer a:hover {
+  color: white;
+}
+
+/* Responsive */
+@media (max-width: 850px) {
+  .website .hero {
+    min-height: 570px;
+    padding: 75px 6%;
+  }
+
+  .website .collections,
+  .website .featured {
+    padding: 65px 5%;
+  }
+
+  .website .category-grid,
+  .website .product-grid {
+    gap: 16px;
+  }
+}
+
+@media (max-width: 600px) {
+  .website .hero {
+    min-height: 510px;
+    padding: 60px 22px;
+    background-position: 60% center;
+  }
+
+  .website .hero h1 {
+    font-size: 49px;
+  }
+
+  .website .category {
+    min-height: 155px;
+    font-size: 22px;
+  }
+
+  .website .product-placeholder {
+    min-height: 190px;
+  }
+
+  .website .story {
+    padding: 70px 24px;
+  }
+
+  .website .newsletter form {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .website .newsletter input {
+    width: 100%;
+    box-sizing: border-box;
+  }
+
+  .website footer {
+    padding: 45px 22px 25px;
+  }
+}
+
+/* =====================================
+   MOBILE NAVIGATION
+===================================== */
+
+.website .mobile-menu-toggle {
+  display: none;
+  background: transparent;
+  border: none;
+  color: #a47c3e;
+  font-size: 25px;
+  cursor: pointer;
+}
+
+.website .nav-icons {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.website .nav-icons button {
+  background: transparent;
+  border: none;
+  font-size: 24px;
+  color: #94713e;
+  cursor: pointer;
+}
+
+.website .global-search {
+  padding: 20px 7%;
+  background: #eee8de;
+  display: flex;
+  gap: 12px;
+}
+
+.website .global-search input {
+  flex: 1;
+  min-width: 0;
+  padding: 15px;
+  border: 1px solid #b49460;
+  background: white;
+  font-size: 15px;
+}
+
+.website .global-search button {
+  padding: 0 25px;
+  background: #171511;
+  color: #c5a46d;
+  border: none;
+  cursor: pointer;
+}
+
+.website .product-wishlist {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  background: white;
+  border: 1px solid #b49460;
+  border-radius: 50%;
+  width: 38px;
+  height: 38px;
+  font-size: 22px;
+  cursor: pointer;
+  color: #94713e;
+}
+
+@media (max-width: 850px) {
+  .website .navbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+  }
+
+  .website .mobile-menu-toggle {
+    display: inline-block;
+  }
+
+  .website .navbar nav.mobile-nav {
+    display: none;
+    flex-basis: 100%;
+    width: 100%;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+    padding-top: 15px;
+  }
+
+  .website .navbar nav.mobile-nav.open {
+    display: flex;
+  }
+
+  .website .navbar nav.mobile-nav a {
+    display: block;
+    padding: 14px 8px;
+    border-top: 1px solid rgba(197,164,109,.2);
+    font-size: 12px;
+    letter-spacing: 1.5px;
+  }
+
+  .website .navbar nav.mobile-nav a:hover {
+    background: rgba(197,164,109,.1);
+  }
+}
+
+@media (max-width: 600px) {
+  .website .navbar {
+    padding: 15px 18px;
+  }
+
+  .website .brand {
+    font-size: 12px;
+  }
+
+  .website .nav-icons {
+    gap: 7px;
+  }
+
+  .website .nav-icons button {
+    font-size: 21px;
+  }
+
+  .website .global-search {
+    padding: 15px;
+  }
+
+  .website .global-search button {
+    padding: 0 14px;
+    font-size: 10px;
+  }
+}
+
+/* =====================================
+   EMBER AND ORE — FINAL RESPONSIVE FIX
+===================================== */
+
+/* Tablet */
+@media (max-width: 850px) {
+  .website .hero {
+    min-height: 570px;
+    padding: 65px 5%;
+  }
+
+  .website .category-grid,
+  .website .product-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+  }
+
+  .website .collections,
+  .website .featured {
+    padding: 65px 5%;
+  }
+}
+
+/* Mobile */
+@media (max-width: 600px) {
+  .website {
+    width: 100%;
+    overflow-x: hidden;
+  }
+
+  .website .announcement {
+    padding: 10px 8px;
+    font-size: 9px;
+    letter-spacing: 1.5px;
+  }
+
+  .website .hero {
+    min-height: 500px;
+    padding: 55px 22px;
+    background-position: 60% center;
+  }
+
+  .website .hero h1 {
+    font-size: clamp(42px, 11vw, 52px);
+    line-height: 1.05;
+  }
+
+  .website .hero-content p:nth-of-type(2) {
+    font-size: 13px;
+    line-height: 1.8;
+  }
+
+  .website .gold-button {
+    padding: 14px 22px;
+    font-size: 10px;
+  }
+
+  .website .collections,
+  .website .featured {
+    padding: 60px 16px;
+  }
+
+  .website .collections h2,
+  .website .featured h2,
+  .website .newsletter h2 {
+    font-size: 38px;
+  }
+
+  .website .category-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin-top: 28px;
+  }
+
+  .website .category {
+    min-height: 155px;
+    padding: 15px 8px;
+    font-size: 19px;
+    letter-spacing: 1px;
+  }
+
+  .website .product-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin-top: 28px;
+  }
+
+  .website .product-card {
+    min-width: 0;
+  }
+
+  .website .product-placeholder {
+    min-height: 0;
+    height: auto;
+    aspect-ratio: 4 / 5;
+    font-size: 34px;
+  }
+
+  .website .product-card h3 {
+    font-size: 17px;
+    line-height: 1.3;
+    overflow-wrap: anywhere;
+  }
+
+  .website .product-card > p {
+    font-size: 9px;
+    letter-spacing: 1px;
+  }
+
+  .website .product-card strong {
+    font-size: 13px;
+  }
+
+  .website .product-card .add-to-bag {
+    padding: 11px 5px;
+    font-size: 9px;
+    letter-spacing: 1px;
+  }
+
+  .website .product-wishlist {
+    width: 32px;
+    height: 32px;
+    font-size: 18px;
+  }
+
+  .website .story {
+    padding: 65px 22px;
+  }
+
+  .website .story h2 {
+    font-size: 38px;
+  }
+
+  .website .newsletter {
+    padding: 60px 20px;
+  }
+
+  .website .newsletter form {
+    width: 100%;
+  }
+
+  .website .newsletter input {
+    min-width: 0;
+    width: 100%;
+  }
+
+  .website footer {
+    padding: 45px 20px 25px;
+  }
+
+  .website .global-search {
+    width: 100%;
+    gap: 8px;
+  }
+
+  .website .global-search input {
+    min-width: 0;
+  }
+}
+
+/* Very small mobile screens */
+@media (max-width: 360px) {
+  .website .navbar {
+    padding: 13px 12px;
+  }
+
+  .website .brand {
+    font-size: 11px;
+    letter-spacing: 1px;
+  }
+
+  .website .nav-icons {
+    gap: 5px;
+  }
+
+  .website .category {
+    font-size: 17px;
+    min-height: 135px;
+  }
+
+  .website .product-card h3 {
+    font-size: 15px;
+  }
+}

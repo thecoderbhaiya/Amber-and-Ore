@@ -18,6 +18,9 @@ const products: Product[] = [
   { name: 'Classic Charm Bracelet', category: 'BRACELETS', price: '₹4,499' },
 ]
 
+const getNumericPrice = (price: string) =>
+  Number(price.replace(/[₹,]/g, ''))
+
 function Shop({
   onBack,
   initialSearch = '',
@@ -31,14 +34,18 @@ function Shop({
 }) {
   const [search, setSearch] = useState(initialSearch)
   const [category, setCategory] = useState('ALL')
+  const [minPrice, setMinPrice] = useState('ALL')
   const [maxPrice, setMaxPrice] = useState('ALL')
+  const [sort, setSort] = useState('FEATURED')
 
   useEffect(() => {
     setSearch(initialSearch)
   }, [initialSearch])
 
   const filteredProducts = useMemo(() => {
-    return products.filter((product) => {
+    const result = products.filter((product) => {
+      const numericPrice = getNumericPrice(product.price)
+
       const matchesSearch =
         product.name.toLowerCase().includes(search.toLowerCase()) ||
         product.category.toLowerCase().includes(search.toLowerCase())
@@ -46,22 +53,55 @@ function Shop({
       const matchesCategory =
         category === 'ALL' || product.category === category
 
-      const numericPrice = Number(product.price.replace(/[₹,]/g, ''))
-      const matchesPrice =
+      const matchesMinPrice =
+        minPrice === 'ALL' || numericPrice >= Number(minPrice)
+
+      const matchesMaxPrice =
         maxPrice === 'ALL' || numericPrice <= Number(maxPrice)
 
-      return matchesSearch && matchesCategory && matchesPrice
+      return (
+        matchesSearch &&
+        matchesCategory &&
+        matchesMinPrice &&
+        matchesMaxPrice
+      )
     })
-  }, [search, category, maxPrice])
 
-  const controlStyle = {
-    padding: '14px 16px',
+    if (sort === 'LOW_HIGH') {
+      result.sort((a, b) => getNumericPrice(a.price) - getNumericPrice(b.price))
+    } else if (sort === 'HIGH_LOW') {
+      result.sort((a, b) => getNumericPrice(b.price) - getNumericPrice(a.price))
+    } else if (sort === 'NAME') {
+      result.sort((a, b) => a.name.localeCompare(b.name))
+    }
+
+    return result
+  }, [search, category, minPrice, maxPrice, sort])
+
+  const clearFilters = () => {
+    setSearch('')
+    setCategory('ALL')
+    setMinPrice('ALL')
+    setMaxPrice('ALL')
+    setSort('FEATURED')
+  }
+
+  const hasActiveFilters =
+    search !== '' ||
+    category !== 'ALL' ||
+    minPrice !== 'ALL' ||
+    maxPrice !== 'ALL' ||
+    sort !== 'FEATURED'
+
+  const controlStyle: React.CSSProperties = {
+    width: '100%',
+    minWidth: 0,
+    padding: '14px 15px',
     border: '1px solid #b49460',
     background: '#fff',
     color: '#29231c',
-    fontSize: '14px',
-    borderRadius: '4px',
-    width: '100%',
+    fontSize: '13px',
+    borderRadius: '3px',
     outline: 'none',
   }
 
@@ -71,6 +111,7 @@ function Shop({
         <button className="back-button" onClick={onBack}>
           ← BACK TO HOME
         </button>
+
         <p className="eyebrow">THE EMBER AND ORE COLLECTION</p>
         <h1>Shop All</h1>
         <p>Discover jewellery made for every timeless moment.</p>
@@ -82,7 +123,25 @@ function Shop({
           <span>{filteredProducts.length} PRODUCTS</span>
         </div>
 
-        <div style={{ margin: '25px 0' }}>
+        <div
+          style={{
+            margin: '25px 0 35px',
+            padding: '22px',
+            background: '#eee8de',
+            border: '1px solid rgba(180,148,96,.3)',
+          }}
+        >
+          <p
+            style={{
+              color: '#94713e',
+              fontSize: '11px',
+              letterSpacing: '2px',
+              marginBottom: '15px',
+            }}
+          >
+            FIND YOUR PERFECT PIECE
+          </p>
+
           <input
             type="search"
             aria-label="Search jewellery"
@@ -95,12 +154,13 @@ function Shop({
           <div
             style={{
               display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fit, minmax(190px, 1fr))',
-              gap: '15px',
-              marginTop: '15px',
+              gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 180px), 1fr))',
+              gap: '12px',
+              marginTop: '14px',
             }}
           >
             <select
+              aria-label="Filter by category"
               value={category}
               onChange={(e) => setCategory(e.target.value)}
               style={controlStyle}
@@ -113,18 +173,77 @@ function Shop({
             </select>
 
             <select
+              aria-label="Minimum price"
+              value={minPrice}
+              onChange={(e) => setMinPrice(e.target.value)}
+              style={controlStyle}
+            >
+              <option value="ALL">Minimum Price</option>
+              <option value="2000">₹2,000</option>
+              <option value="2500">₹2,500</option>
+              <option value="3000">₹3,000</option>
+              <option value="3500">₹3,500</option>
+              <option value="4000">₹4,000</option>
+            </select>
+
+            <select
+              aria-label="Maximum price"
               value={maxPrice}
               onChange={(e) => setMaxPrice(e.target.value)}
               style={controlStyle}
             >
-              <option value="ALL">All Prices</option>
-              <option value="2000">Under ₹2,000</option>
-              <option value="2500">Under ₹2,500</option>
-              <option value="3000">Under ₹3,000</option>
-              <option value="3500">Under ₹3,500</option>
-              <option value="4000">Under ₹4,000</option>
-              <option value="5000">Under ₹5,000</option>
+              <option value="ALL">Maximum Price</option>
+              <option value="2000">₹2,000</option>
+              <option value="2500">₹2,500</option>
+              <option value="3000">₹3,000</option>
+              <option value="3500">₹3,500</option>
+              <option value="4000">₹4,000</option>
+              <option value="5000">₹5,000</option>
             </select>
+
+            <select
+              aria-label="Sort products"
+              value={sort}
+              onChange={(e) => setSort(e.target.value)}
+              style={controlStyle}
+            >
+              <option value="FEATURED">Featured</option>
+              <option value="LOW_HIGH">Price: Low to High</option>
+              <option value="HIGH_LOW">Price: High to Low</option>
+              <option value="NAME">Name: A to Z</option>
+            </select>
+          </div>
+
+          <div
+            style={{
+              display: 'flex',
+              justifyContent: 'space-between',
+              alignItems: 'center',
+              flexWrap: 'wrap',
+              gap: '12px',
+              marginTop: '18px',
+            }}
+          >
+            <span style={{ color: '#766b5b', fontSize: '12px' }}>
+              Showing {filteredProducts.length} of {products.length} products
+            </span>
+
+            <button
+              type="button"
+              onClick={clearFilters}
+              disabled={!hasActiveFilters}
+              style={{
+                padding: '10px 16px',
+                background: hasActiveFilters ? '#171511' : '#b8b0a4',
+                color: '#f5efe4',
+                border: 'none',
+                fontSize: '10px',
+                letterSpacing: '1px',
+                cursor: hasActiveFilters ? 'pointer' : 'not-allowed',
+              }}
+            >
+              CLEAR ALL FILTERS
+            </button>
           </div>
         </div>
 
@@ -142,12 +261,14 @@ function Shop({
                     style={{ position: 'relative' }}
                   >
                     <span>E&O</span>
+
                     <button
                       type="button"
                       onClick={() => onToggleWishlist(product)}
                       aria-label={
                         isSaved ? 'Remove from wishlist' : 'Add to wishlist'
                       }
+                      aria-pressed={isSaved}
                       style={{
                         position: 'absolute',
                         top: '12px',
@@ -165,6 +286,7 @@ function Shop({
                       {isSaved ? '♥' : '♡'}
                     </button>
                   </div>
+
                   <p>{product.category}</p>
                   <h3>{product.name}</h3>
                   <strong>{product.price}</strong>
@@ -172,9 +294,35 @@ function Shop({
               )
             })
           ) : (
-            <p style={{ padding: '30px', textAlign: 'center' }}>
-              No products found. Try another search.
-            </p>
+            <div
+              style={{
+                padding: '45px 20px',
+                textAlign: 'center',
+                gridColumn: '1 / -1',
+              }}
+            >
+              <h2
+                style={{
+                  fontFamily: 'Cormorant Garamond, serif',
+                  fontWeight: 400,
+                  fontSize: '32px',
+                  marginBottom: '12px',
+                }}
+              >
+                No Pieces Found
+              </h2>
+              <p style={{ color: '#81796d', fontSize: '13px' }}>
+                Try changing your search or price filters.
+              </p>
+              <button
+                type="button"
+                className="back-button"
+                onClick={clearFilters}
+                style={{ marginTop: '20px' }}
+              >
+                RESET FILTERS
+              </button>
+            </div>
           )}
         </div>
       </section>

@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">ember-and-ore</string>
+    <string name="title_activity_main">ember-and-ore</string>
+    <string name="package_name">com.emberandore.app</string>
+    <string name="custom_url_scheme">com.emberandore.app</string>
+</resources>
