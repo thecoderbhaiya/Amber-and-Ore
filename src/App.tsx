@@ -17,14 +17,12 @@ import Auth, { type AuthDetails } from './Auth'
 import { supabase } from './supabase'
 import type { User } from '@supabase/supabase-js'
 
-const products = [
-  { name: 'Golden Elegance Necklace', category: 'NECKLACES', price: '₹4,999' },
-  { name: 'Classic Gold Ring', category: 'RINGS', price: '₹2,499' },
-  { name: 'Pearl Drop Earrings', category: 'EARRINGS', price: '₹3,299' },
-  { name: 'Luxury Gold Bracelet', category: 'BRACELETS', price: '₹3,999' },
-]
+type Product = {
+  name: string
+  category: string
+  price: string
+}
 
-type Product = (typeof products)[number]
 
 type CartProduct = Product & {
   quantity: number
