@@ -95,6 +95,33 @@ function App() {
       .then(({ data }) => setRecentlyViewed(data ?? []))
   }, [authUser])
 
+  // Keep the signed-in customer's cart and wishlist in Supabase across devices.
+  useEffect(() => {
+    if (!authUser) return
+    let active = true
+    const loadSavedItems = async () => {
+      const [cartResult, wishlistResult] = await Promise.all([
+        supabase.from('cart_items').select('quantity, products(name, price, categories(name))').eq('user_id', authUser.id),
+        supabase.from('wishlist_items').select('products(name, price, categories(name))').eq('user_id', authUser.id),
+      ])
+      if (!active) return
+      if (cartResult.error) console.error('Cart sync failed:', cartResult.error.message)
+      else setCartItems((cartResult.data ?? []).flatMap((row: any) => {
+        const product = row.products
+        if (!product) return []
+        return [{ name: product.name, category: product.categories?.name ?? 'JEWELLERY', price: '₹' + Number(product.price).toLocaleString('en-IN'), quantity: row.quantity }]
+      }))
+      if (wishlistResult.error) console.error('Wishlist sync failed:', wishlistResult.error.message)
+      else setWishlistItems((wishlistResult.data ?? []).flatMap((row: any) => {
+        const product = row.products
+        if (!product) return []
+        return [{ name: product.name, category: product.categories?.name?.toUpperCase() ?? 'JEWELLERY', price: '₹' + Number(product.price).toLocaleString('en-IN') }]
+      }))
+    }
+    void loadSavedItems()
+    return () => { active = false }
+  }, [authUser])
+
   useEffect(() => {
     if (!authUser) return
     const fullName = authUser.user_metadata?.full_name
@@ -196,20 +223,32 @@ function App() {
     localStorage.setItem('ember-and-ore-orders', JSON.stringify(orders))
   }, [orders])
 
+  const findDatabaseProductId = async (productName: string) => {
+    const { data, error } = await supabase.from('products').select('id').eq('name', productName).maybeSingle()
+    if (error) throw error
+    if (!data?.id) throw new Error('This product is not available in the database yet.')
+    return data.id as string
+  }
+
   const toggleWishlist = (product: Product) => {
-    setWishlistItems((currentItems) => {
-      const alreadySaved = currentItems.some(
-        (item) => item.name === product.name
-      )
-
-      if (alreadySaved) {
-        return currentItems.filter(
-          (item) => item.name !== product.name
-        )
-      }
-
-      return [...currentItems, product]
-    })
+    const alreadySaved = wishlistItems.some((item) => item.name === product.name)
+    setWishlistItems((currentItems) => alreadySaved
+      ? currentItems.filter((item) => item.name !== product.name)
+      : [...currentItems, product])
+    if (authUser) {
+      void (async () => {
+        try {
+          const productId = await findDatabaseProductId(product.name)
+          if (alreadySaved) {
+            const { error } = await supabase.from('wishlist_items').delete().eq('user_id', authUser.id).eq('product_id', productId)
+            if (error) throw error
+          } else {
+            const { error } = await supabase.from('wishlist_items').upsert({ user_id: authUser.id, product_id: productId }, { onConflict: 'user_id,product_id' })
+            if (error) throw error
+          }
+        } catch (error) { console.error('Wishlist database sync failed:', error) }
+      })()
+    }
   }
 
   const addToCart = (product: Product) => {
@@ -228,22 +267,48 @@ function App() {
 
       return [...currentItems, { ...product, quantity: 1 }]
     })
+    if (authUser) {
+      void (async () => {
+        try {
+          const productId = await findDatabaseProductId(product.name)
+          const existing = cartItems.find((item) => item.name === product.name)
+          const { error } = await supabase.from('cart_items').upsert({
+            user_id: authUser.id, product_id: productId, quantity: (existing?.quantity ?? 0) + 1,
+          }, { onConflict: 'user_id,product_id' })
+          if (error) throw error
+        } catch (error) { console.error('Cart database sync failed:', error) }
+      })()
+    }
   }
 
   const removeFromCart = (index: number) => {
-    setCartItems((currentItems) =>
-      currentItems.filter((_, i) => i !== index)
-    )
+    const item = cartItems[index]
+    setCartItems((currentItems) => currentItems.filter((_, i) => i !== index))
+    if (authUser && item) {
+      void (async () => {
+        try {
+          const productId = await findDatabaseProductId(item.name)
+          const { error } = await supabase.from('cart_items').delete().eq('user_id', authUser.id).eq('product_id', productId)
+          if (error) throw error
+        } catch (error) { console.error('Cart removal sync failed:', error) }
+      })()
+    }
   }
 
   const updateQuantity = (index: number, change: number) => {
-    setCartItems((currentItems) =>
-      currentItems.map((item, i) =>
-        i === index
-          ? { ...item, quantity: Math.max(1, item.quantity + change) }
-          : item
-      )
-    )
+    const item = cartItems[index]
+    if (!item) return
+    const nextQuantity = Math.max(1, item.quantity + change)
+    setCartItems((currentItems) => currentItems.map((current, i) => i === index ? { ...current, quantity: nextQuantity } : current))
+    if (authUser) {
+      void (async () => {
+        try {
+          const productId = await findDatabaseProductId(item.name)
+          const { error } = await supabase.from('cart_items').upsert({ user_id: authUser.id, product_id: productId, quantity: nextQuantity }, { onConflict: 'user_id,product_id' })
+          if (error) throw error
+        } catch (error) { console.error('Cart quantity sync failed:', error) }
+      })()
+    }
   }
 
   const saveOrder = (order: OrderRecord) => {
