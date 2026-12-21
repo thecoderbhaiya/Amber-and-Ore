@@ -32,8 +32,12 @@ function Auth({
     setBusy(true)
     setMessage('')
     try {
+      const normalizedPhone = phone.replace(/[\s()-]/g, '')
+      if (method === 'phone' && !/^\+[1-9]\d{7,14}$/.test(normalizedPhone)) {
+        throw new Error('Enter a valid mobile number with country code, such as +919876543210.')
+      }
       await onAuthSubmit({
-        name, email: email.trim().toLowerCase(), phone: phone.trim(),
+        name: name.trim(), email: email.trim().toLowerCase(), phone: normalizedPhone,
         otp: otp.trim(), method, action: otpSent ? 'verify' : 'send', mode,
       })
       if (!otpSent) {
