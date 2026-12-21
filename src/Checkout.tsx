@@ -41,6 +41,10 @@ function Checkout({
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault()
+    if (items.length === 0) {
+      setErrorMessage('Your shopping bag is empty. Add a product before checkout.')
+      return
+    }
     if (!userId) { window.alert('Please sign in before placing an order.'); onRequireAuth(); return }
     setSaving(true)
     setErrorMessage('')
@@ -146,7 +150,8 @@ function Checkout({
               </div>
             </div>
 
-            <form className="checkout-form" onSubmit={handleSubmit}>\n              {errorMessage && <p role="alert">{errorMessage}</p>}
+            <form className="checkout-form" onSubmit={handleSubmit}>
+              {errorMessage && <p role="alert">{errorMessage}</p>}
               <label>FULL NAME</label>
               <input
                 type="text"
@@ -195,7 +200,7 @@ function Checkout({
                 required
               />
 
-              <button type="submit" disabled={saving}>{saving ? "SAVING ORDER…" : "PLACE ORDER"}</button>
+              <button type="submit" disabled={saving || items.length === 0}>{saving ? "SAVING ORDER…" : "PLACE ORDER"}</button>
             </form>
           </>
         )}

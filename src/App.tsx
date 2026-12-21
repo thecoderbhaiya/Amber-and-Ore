@@ -54,16 +54,21 @@ function App() {
     if (!email) return
     setNewsletterBusy(true)
     setNewsletterMessage('')
-    const { error } = await supabase.from('newsletter_subscribers').insert({ email })
-    if (error) {
-      setNewsletterMessage(error.code === '23505'
-        ? 'This email is already subscribed.'
-        : 'Subscription could not be completed. Please try again.')
-    } else {
-      setNewsletterMessage('Thank you for subscribing!')
-      setNewsletterEmail('')
+    try {
+      const { error } = await supabase.from('newsletter_subscribers').insert({ email })
+      if (error) {
+        setNewsletterMessage(error.code === '23505'
+          ? 'This email is already subscribed.'
+          : 'Subscription could not be completed. Please try again.')
+      } else {
+        setNewsletterMessage('Thank you for subscribing!')
+        setNewsletterEmail('')
+      }
+    } catch {
+      setNewsletterMessage('A connection error occurred. Please try again.')
+    } finally {
+      setNewsletterBusy(false)
     }
-    setNewsletterBusy(false)
   }
 
   const [wishlistItems, setWishlistItems] = useState<Product[]>(() => {
@@ -401,6 +406,7 @@ function App() {
         wishlistItems={wishlistItems}
         onToggleWishlist={toggleWishlist}
         onViewed={trackRecentlyViewed}
+        onAddToCart={addToCart}
       />
     )
   }
@@ -727,9 +733,18 @@ function App() {
 
           <div className="category-grid">
             {['NECKLACES', 'RINGS', 'EARRINGS', 'BRACELETS'].map((item) => (
-              <div className="category" key={item}>
+              <button
+                type="button"
+                className="category"
+                key={item}
+                onClick={() => {
+                  setGlobalSearch(item.toLowerCase())
+                  setCurrentPage('shop')
+                }}
+                aria-label={`Shop ${item.toLowerCase()}`}
+              >
                 {item}
-              </div>
+              </button>
             ))}
           </div>
         </section>

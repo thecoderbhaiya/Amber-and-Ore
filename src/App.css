@@ -1292,3 +1292,6 @@ button.account-menu-row{cursor:pointer}
   .mobile-profile-toggle{display:none!important}
   .desktop-profile-button{display:inline-flex}
 }
+
+.category { appearance:none; -webkit-appearance:none; border:0; width:100%; color:#fff; font:inherit; cursor:pointer; text-align:center; }
+.category:focus-visible { outline:2px solid var(--eo-gold); outline-offset:4px; }
