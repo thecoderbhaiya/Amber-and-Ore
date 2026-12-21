@@ -473,7 +473,9 @@ function App() {
         onBack={() => setCurrentPage('home')}
         orders={orders}
         recentlyViewed={recentlyViewed}
-        userEmail={authUser?.email ?? ''}
+        userEmail={authUser?.email ?? authUser?.phone ?? ''}
+        userId={authUser?.id ?? ''}
+        userName={String(authUser?.user_metadata?.full_name ?? '')}
         onSignOut={async () => { await supabase.auth.signOut(); setCurrentPage('home') }}
       />
     )
@@ -618,7 +620,18 @@ function App() {
             ♡ {wishlistItems.length > 0 && `(${wishlistItems.length})`}
           </button>
 
-          <span>♧</span>
+          <button
+            type="button"
+            className="profile-icon-button"
+            onClick={() => setCurrentPage(authUser ? 'account' : 'auth')}
+            aria-label={authUser ? 'Open profile and account settings' : 'Login or create account'}
+            title="My Account"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="8" r="3.5" />
+              <path d="M4.8 20c.5-4 3.1-6 7.2-6s6.7 2 7.2 6" />
+            </svg>
+          </button>
         </div>
       </header>
 
