@@ -32,8 +32,8 @@ function Auth({
     setBusy(true)
     setMessage('')
     try {
-      const normalizedPhone = phone.replace(/[\s()-]/g, '')
-      if (method === 'phone' && !/^\+[1-9]\d{7,14}$/.test(normalizedPhone)) {
+      const normalizedPhone = phone.replace(/[\\s()-]/g, '')
+      if (method === 'phone' && !/^\\+[1-9]\\d{7,14}$/.test(normalizedPhone)) {
         throw new Error('Enter a valid mobile number with country code, such as +919876543210.')
       }
       await onAuthSubmit({
@@ -43,8 +43,8 @@ function Auth({
       if (!otpSent) {
         setOtpSent(true)
         setMessage(method === 'email'
-          ? 'Verification code sent. Check your email inbox and spam folder.'
-          : 'OTP request sent. Enter the code received on your phone.')
+          ? 'If email OTP is enabled, a 6-digit code will arrive in your inbox. Check Spam too.'
+          : 'OTP request submitted. Enter the SMS code when it arrives.')
       }
     } catch (error) {
       setMessage(error instanceof Error ? error.message : 'Could not complete authentication. Please try again.')
@@ -54,7 +54,17 @@ function Auth({
   }
 
   const changeMode = (next: 'login' | 'signup') => {
-    setMode(next); setOtpSent(false); setOtp(''); setMessage('')
+    setMode(next)
+    setOtpSent(false)
+    setOtp('')
+    setMessage('')
+  }
+
+  const changeMethod = (next: 'email' | 'phone') => {
+    setMethod(next)
+    setOtpSent(false)
+    setOtp('')
+    setMessage('')
   }
 
   return (
@@ -64,14 +74,17 @@ function Auth({
         <div className="auth-brand">E&O</div>
         <p className="checkout-label">EMBER AND ORE</p>
         <h1>{mode === 'signup' ? 'Create Your Account' : 'Welcome Back'}</h1>
-        <p className="auth-description">Secure sign-in with a one-time verification code.</p>
+        <p className="auth-description">
+          {mode === 'signup' ? 'Create your account with Gmail or mobile number.' : 'Sign in securely with Gmail or mobile number.'}
+        </p>
         <div className="auth-tabs">
           <button className={mode === 'login' ? 'active' : ''} onClick={() => changeMode('login')} type="button">LOGIN</button>
           <button className={mode === 'signup' ? 'active' : ''} onClick={() => changeMode('signup')} type="button">CREATE ACCOUNT</button>
         </div>
-        <div className="auth-tabs">
-          <button className={method === 'email' ? 'active' : ''} onClick={() => { setMethod('email'); setOtpSent(false); setOtp(''); setMessage('') }} type="button">EMAIL OTP</button>
-          <button className={method === 'phone' ? 'active' : ''} onClick={() => { setMethod('phone'); setOtpSent(false); setOtp(''); setMessage('') }} type="button">MOBILE OTP</button>
+        <p className="auth-method-label">{mode === 'signup' ? 'CHOOSE HOW TO CREATE YOUR ACCOUNT' : 'CHOOSE HOW TO SIGN IN'}</p>
+        <div className="auth-tabs auth-method-tabs">
+          <button className={method === 'email' ? 'active' : ''} onClick={() => changeMethod('email')} type="button">✉ CONTINUE WITH GMAIL</button>
+          <button className={method === 'phone' ? 'active' : ''} onClick={() => changeMethod('phone')} type="button">▯ CONTINUE WITH MOBILE</button>
         </div>
         <form className="auth-form" onSubmit={submit}>
           {mode === 'signup' && <>
@@ -79,20 +92,20 @@ function Auth({
             <input type="text" placeholder="Enter your full name" value={name} onChange={e => setName(e.target.value)} required disabled={otpSent} />
           </>}
           {method === 'email' ? <>
-            <label>EMAIL ADDRESS</label>
-            <input type="email" placeholder="Enter your email address" value={email} onChange={e => setEmail(e.target.value)} required disabled={otpSent} />
+            <label>GMAIL / EMAIL ADDRESS</label>
+            <input type="email" placeholder="Enter your Gmail address" value={email} onChange={e => setEmail(e.target.value)} required disabled={otpSent} />
           </> : <>
-            <label>MOBILE NUMBER (WITH COUNTRY CODE)</label>
+            <label>MOBILE NUMBER</label>
             <input type="tel" placeholder="+91 9876543210" value={phone} onChange={e => setPhone(e.target.value)} required disabled={otpSent} />
-            <p className="auth-description">Use international format, for example +91 for India.</p>
+            <p className="auth-description">Include your country code, for example +91 for India. SMS delivery must be enabled.</p>
           </>}
           {otpSent && <>
             <label>6-DIGIT VERIFICATION CODE</label>
-            <input type="text" inputMode="numeric" autoComplete="one-time-code" placeholder="Enter OTP" value={otp} onChange={e => setOtp(e.target.value.replace(/\D/g, '').slice(0, 6))} minLength={6} maxLength={6} required />
+            <input type="text" inputMode="numeric" autoComplete="one-time-code" placeholder="Enter 6-digit OTP" value={otp} onChange={e => setOtp(e.target.value.replace(/\\D/g, '').slice(0, 6))} minLength={6} maxLength={6} required />
           </>}
           {message && <p role="status" className="auth-description">{message}</p>}
           <button className="auth-submit" type="submit" disabled={busy}>
-            {busy ? 'PLEASE WAIT…' : otpSent ? 'VERIFY & CONTINUE' : 'SEND VERIFICATION CODE'}
+            {busy ? 'PLEASE WAIT…' : otpSent ? 'VERIFY & CREATE ACCOUNT' : mode === 'signup' ? 'CREATE ACCOUNT & SEND CODE' : 'SEND LOGIN CODE'}
           </button>
           {otpSent && <button className="auth-submit" type="button" onClick={() => { setOtpSent(false); setOtp(''); setMessage('') }}>CHANGE {method === 'email' ? 'EMAIL' : 'NUMBER'}</button>}
         </form>
