@@ -30,7 +30,14 @@ type CartProduct = Product & {
 
 function App() {
   const [currentPage, setCurrentPage] = useState('home')
-  const [cartItems, setCartItems] = useState<CartProduct[]>([])
+  const [cartItems, setCartItems] = useState<CartProduct[]>(() => {
+    try {
+      const saved = localStorage.getItem('ember-and-ore-cart')
+      return saved ? JSON.parse(saved) : []
+    } catch {
+      return []
+    }
+  })
   const [products, setProducts] = useState<Product[]>([])
   const [showSearch, setShowSearch] = useState(false)
   const [globalSearch, setGlobalSearch] = useState('')
@@ -237,6 +244,10 @@ function App() {
   }
 
   useEffect(() => {
+    localStorage.setItem('ember-and-ore-cart', JSON.stringify(cartItems))
+  }, [cartItems])
+
+  useEffect(() => {
     localStorage.setItem(
       'ember-and-ore-wishlist',
       JSON.stringify(wishlistItems)
@@ -277,30 +288,23 @@ function App() {
 
   const addToCart = (product: Product) => {
     setCartItems((currentItems) => {
-      const existingItem = currentItems.find(
-        (item) => item.name === product.name
-      )
-
-      if (existingItem) {
-        return currentItems.map((item) =>
-          item.name === product.name
-            ? { ...item, quantity: item.quantity + 1 }
-            : item
-        )
-      }
-
-      return [...currentItems, { ...product, quantity: 1 }]
+      const existingItem = currentItems.find((item) => item.name === product.name)
+      return existingItem
+        ? currentItems.map((item) => item.name === product.name
+          ? { ...item, quantity: item.quantity + 1 }
+          : item)
+        : [...currentItems, { ...product, quantity: 1 }]
     })
+
     if (authUser) {
       void (async () => {
         try {
           const productId = await findDatabaseProductId(product.name)
-          const existing = cartItems.find((item) => item.name === product.name)
-          const { error } = await supabase.from('cart_items').upsert({
-            user_id: authUser.id, product_id: productId, quantity: (existing?.quantity ?? 0) + 1,
-          }, { onConflict: 'user_id,product_id' })
+          const { error } = await supabase.rpc('add_item_to_cart', { p_product_id: productId })
           if (error) throw error
-        } catch (error) { console.error('Cart database sync failed:', error) }
+        } catch (error) {
+          console.error('Cart database sync failed:', error)
+        }
       })()
     }
   }
@@ -337,6 +341,13 @@ function App() {
 
   const saveOrder = (order: OrderRecord) => {
     setOrders((currentOrders) => [order, ...currentOrders])
+    setCartItems([])
+    if (authUser) {
+      void supabase.from('cart_items').delete().eq('user_id', authUser.id)
+        .then(({ error }) => {
+          if (error) console.error('Cart cleanup after order failed:', error.message)
+        })
+    }
   }
 
   if (currentPage === 'auth') {
