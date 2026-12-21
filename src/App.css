@@ -1249,3 +1249,46 @@ button.account-menu-row{cursor:pointer}
 .settings-save-button:disabled{opacity:.6;cursor:wait}
 .account-logout-button{width:100%;margin:10px 0 35px;padding:17px;border:1px solid #a85d50;background:transparent;color:#d68b7e;font-size:11px;letter-spacing:2px;cursor:pointer}
 @media(max-width:600px){.profile-card{padding:25px 15px}.account-menu-row{padding:15px}.coming-soon-label{font-size:8px}}
+
+
+/* RESPONSIVE ACCOUNT-ICON NAVIGATION */
+.mobile-profile-toggle{display:none}
+@media(max-width:850px){
+  .navbar{position:relative;flex-wrap:nowrap;gap:10px;padding:14px 18px;}
+  .navbar nav{display:none}
+  .navbar .desktop-profile-button{display:none}
+  .navbar .mobile-profile-toggle{display:inline-flex}
+  .navbar .nav-icons{margin-left:auto;align-items:center;gap:12px}
+  .navbar .brand{min-width:0;gap:8px;font-size:14px;letter-spacing:1.4px}
+  .navbar .brand-icon{font-size:23px}
+  .navbar.mobile-menu-open nav{
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:0 14px;
+    position:absolute;
+    top:100%;left:0;right:0;
+    z-index:50;
+    width:100%;
+    padding:12px 18px 18px;
+    background:#f5f0e8;
+    border-top:1px solid #dfd2bd;
+    box-shadow:0 12px 22px rgba(23,21,17,.14);
+  }
+  .navbar.mobile-menu-open nav a{
+    display:flex;align-items:center;min-height:46px;
+    padding:10px 4px;border-bottom:1px solid #e3d9ca;
+    font-size:10px;letter-spacing:1.1px;
+  }
+}
+@media(max-width:420px){
+  .navbar{padding:12px 13px}
+  .navbar .brand{font-size:12px;letter-spacing:1px}
+  .navbar .brand-icon{font-size:20px}
+  .navbar .nav-icons{gap:8px}
+  .profile-icon-button{width:38px;height:38px}
+  .navbar.mobile-menu-open nav{padding-left:14px;padding-right:14px}
+}
+@media(min-width:851px){
+  .mobile-profile-toggle{display:none!important}
+  .desktop-profile-button{display:inline-flex}
+}
