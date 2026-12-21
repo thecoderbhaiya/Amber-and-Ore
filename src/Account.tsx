@@ -78,6 +78,10 @@ function Account({ onBack, orders, recentlyViewed, userEmail, userId, userName, 
     const { error } = await supabase.from('profiles').upsert(
       { id: userId, full_name: displayName.trim() }, { onConflict: 'id' },
     )
+    if (!error) {
+      const { error: authError } = await supabase.auth.updateUser({ data: { full_name: displayName.trim() } })
+      if (authError) console.error('Auth profile metadata sync failed:', authError.message)
+    }
     setSaving(false)
     setNotice(error ? 'Profile details could not be saved.' : 'Profile settings saved.')
   }
