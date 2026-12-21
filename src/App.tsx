@@ -40,6 +40,7 @@ function App() {
   })
   const [products, setProducts] = useState<Product[]>([])
   const [showSearch, setShowSearch] = useState(false)
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const [globalSearch, setGlobalSearch] = useState('')
   const [authUser, setAuthUser] = useState<User | null>(null)
   const [recentlyViewed, setRecentlyViewed] = useState<{ product_name: string; category: string; price: number; viewed_at: string }[]>([])
@@ -487,13 +488,13 @@ function App() {
         COMPLIMENTARY SHIPPING ON YOUR FIRST ORDER
       </div>
 
-      <header className="navbar">
+      <header className={`navbar${mobileMenuOpen ? ' mobile-menu-open' : ''}`}>
         <div className="brand">
           <span className="brand-icon">E&O</span>
           <span>EMBER AND ORE</span>
         </div>
 
-        <nav>
+        <nav onClick={() => setMobileMenuOpen(false)}>
           <a href="#" onClick={() => setCurrentPage('home')}>
             HOME
           </a>
@@ -592,6 +593,19 @@ function App() {
         <div className="nav-icons">
           <button
             type="button"
+            className="profile-icon-button mobile-profile-toggle"
+            onClick={() => setMobileMenuOpen((open) => !open)}
+            aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open account and navigation menu'}
+            aria-expanded={mobileMenuOpen}
+            title="Menu"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="8" r="3.5" />
+              <path d="M4.8 20c.5-4 3.1-6 7.2-6s6.7 2 7.2 6" />
+            </svg>
+          </button>
+          <button
+            type="button"
             onClick={() => setShowSearch(!showSearch)}
             aria-label="Open search"
             style={{
@@ -622,7 +636,7 @@ function App() {
 
           <button
             type="button"
-            className="profile-icon-button"
+            className="profile-icon-button desktop-profile-button"
             onClick={() => setCurrentPage(authUser ? 'account' : 'auth')}
             aria-label={authUser ? 'Open profile and account settings' : 'Login or create account'}
             title="My Account"
