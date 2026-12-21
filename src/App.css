@@ -1220,3 +1220,32 @@ footer p {
     font-size: 32px;
   }
 }
+
+/* PROFILE ICON AND CUSTOMER ACCOUNT */
+.profile-icon-button{width:42px;height:42px;display:inline-flex;align-items:center;justify-content:center;padding:7px;border:0;background:transparent;color:#171511;cursor:pointer}
+.profile-icon-button svg{width:29px;height:29px;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}
+.account-content{max-width:760px}
+.profile-card{margin:25px 0 30px;padding:32px 20px;border:1px solid #65563e;background:#191816;text-align:center}
+.profile-avatar{width:104px;height:104px;margin:0 auto 16px;overflow:hidden;border:1px solid #c5a46d;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#24211c}
+.profile-avatar img{width:100%;height:100%;object-fit:cover}
+.profile-avatar svg{width:48px;height:48px;fill:none;stroke:#c5a46d;stroke-width:1.25;stroke-linecap:round;stroke-linejoin:round}
+.profile-card h2{color:#f5efe4;font-family:'Cormorant Garamond',serif;font-size:29px;font-weight:400;margin:8px 0}
+.avatar-upload-button{display:inline-block;margin-top:8px;padding:13px 20px;border:1px solid #c5a46d;color:#c5a46d;cursor:pointer;font-size:10px;letter-spacing:1.5px}
+.avatar-upload-button input{display:none}
+.profile-hint,.profile-notice{margin-top:12px;color:#aaa;font-size:11px}
+.profile-notice{color:#c5a46d}
+.account-menu{margin:25px 0;border-top:1px solid #65563e;border-bottom:1px solid #65563e;text-align:left}
+.account-menu-row{width:100%;min-height:76px;padding:17px 20px;display:flex;align-items:center;justify-content:space-between;gap:16px;border:0;border-bottom:1px solid #393329;background:#191816;color:#f5efe4;text-align:left}
+button.account-menu-row{cursor:pointer}
+.account-menu-row strong{display:block;color:#c5a46d;font-size:14px;letter-spacing:1px}
+.account-menu-row small{display:block;margin-top:5px;color:#aaa;font-size:11px}
+.wallet-row{opacity:.78}
+.coming-soon-label{flex:0 0 auto;color:#c5a46d;font-size:9px;letter-spacing:1.2px}
+.account-settings-panel{padding:22px 20px;background:#211f1b;text-align:left}
+.account-settings-panel label{display:block;color:#c5a46d;font-size:10px;letter-spacing:1.5px;margin-bottom:9px}
+.account-settings-panel input{width:100%;box-sizing:border-box;padding:14px;background:#111;color:#f5efe4;border:1px solid #65563e;outline:none}
+.settings-email{margin-top:12px;color:#aaa;font-size:11px;overflow-wrap:anywhere}
+.settings-save-button{margin-top:18px;border:0;cursor:pointer}
+.settings-save-button:disabled{opacity:.6;cursor:wait}
+.account-logout-button{width:100%;margin:10px 0 35px;padding:17px;border:1px solid #a85d50;background:transparent;color:#d68b7e;font-size:11px;letter-spacing:2px;cursor:pointer}
+@media(max-width:600px){.profile-card{padding:25px 15px}.account-menu-row{padding:15px}.coming-soon-label{font-size:8px}}
