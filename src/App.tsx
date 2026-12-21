@@ -136,18 +136,51 @@ function App() {
         supabase.from('wishlist_items').select('products(name, price, categories(name))').eq('user_id', authUser.id),
       ])
       if (!active) return
-      if (cartResult.error) console.error('Cart sync failed:', cartResult.error.message)
-      else setCartItems((cartResult.data ?? []).flatMap((row: any) => {
-        const product = row.products
-        if (!product) return []
-        return [{ name: product.name, category: product.categories?.name ?? 'JEWELLERY', price: '₹' + Number(product.price).toLocaleString('en-IN'), quantity: row.quantity }]
-      }))
-      if (wishlistResult.error) console.error('Wishlist sync failed:', wishlistResult.error.message)
-      else setWishlistItems((wishlistResult.data ?? []).flatMap((row: any) => {
-        const product = row.products
-        if (!product) return []
-        return [{ name: product.name, category: product.categories?.name?.toUpperCase() ?? 'JEWELLERY', price: '₹' + Number(product.price).toLocaleString('en-IN') }]
-      }))
+      if (cartResult.error) {
+        console.error('Cart sync failed:', cartResult.error.message)
+      } else if (cartResult.data?.length) {
+        setCartItems(cartResult.data.flatMap((row: any) => {
+          const product = row.products
+          if (!product) return []
+          return [{ name: product.name, category: product.categories?.name ?? 'JEWELLERY', price: '₹' + Number(product.price).toLocaleString('en-IN'), quantity: row.quantity }]
+        }))
+      } else if (cartItems.length) {
+        // Preserve a guest cart and transfer it to the signed-in account.
+        for (const item of cartItems) {
+          const { data: product } = await supabase.from('products').select('id').eq('name', item.name).maybeSingle()
+          if (product?.id) {
+            const { error } = await supabase.from('cart_items').upsert({
+              user_id: authUser.id, product_id: product.id, quantity: item.quantity,
+            }, { onConflict: 'user_id,product_id' })
+            if (error) console.error('Guest cart transfer failed:', error.message)
+          }
+        }
+      } else {
+        setCartItems([])
+      }
+
+      if (wishlistResult.error) {
+        console.error('Wishlist sync failed:', wishlistResult.error.message)
+      } else if (wishlistResult.data?.length) {
+        setWishlistItems(wishlistResult.data.flatMap((row: any) => {
+          const product = row.products
+          if (!product) return []
+          return [{ name: product.name, category: product.categories?.name?.toUpperCase() ?? 'JEWELLERY', price: '₹' + Number(product.price).toLocaleString('en-IN') }]
+        }))
+      } else if (wishlistItems.length) {
+        // Preserve guest wishlist items and transfer them to the signed-in account.
+        for (const item of wishlistItems) {
+          const { data: product } = await supabase.from('products').select('id').eq('name', item.name).maybeSingle()
+          if (product?.id) {
+            const { error } = await supabase.from('wishlist_items').upsert({
+              user_id: authUser.id, product_id: product.id,
+            }, { onConflict: 'user_id,product_id' })
+            if (error) console.error('Guest wishlist transfer failed:', error.message)
+          }
+        }
+      } else {
+        setWishlistItems([])
+      }
     }
     void loadSavedItems()
     return () => { active = false }
