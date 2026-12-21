@@ -401,6 +401,7 @@ function App() {
         wishlistItems={wishlistItems}
         onToggleWishlist={toggleWishlist}
         onViewed={trackRecentlyViewed}
+        onAddToCart={addToCart}
       />
     )
   }
@@ -727,9 +728,18 @@ function App() {
 
           <div className="category-grid">
             {['NECKLACES', 'RINGS', 'EARRINGS', 'BRACELETS'].map((item) => (
-              <div className="category" key={item}>
+              <button
+                type="button"
+                className="category"
+                key={item}
+                onClick={() => {
+                  setGlobalSearch(item.toLowerCase())
+                  setCurrentPage('shop')
+                }}
+                aria-label={`Shop ${item.toLowerCase()}`}
+              >
                 {item}
-              </div>
+              </button>
             ))}
           </div>
         </section>
