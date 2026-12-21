@@ -60,20 +60,13 @@ function Checkout({
     }
 
     try {
-      const { data: savedOrder, error: orderError } = await supabase.from('orders').insert({
-        user_id: userId, order_number: newOrderId, subtotal: totalPrice,
-        shipping_amount: 0, total_amount: totalPrice,
-        shipping_address: { name, phone, address, city, pincode },
-      }).select('id').single()
+      const { data: savedOrder, error: orderError } = await supabase.rpc('place_customer_order', {
+        p_order_number: newOrderId,
+        p_shipping_address: { name, phone, address, city, pincode },
+        p_items: items.map(item => ({ name: item.name, quantity: item.quantity })),
+      }).single()
       if (orderError) throw orderError
-      const { error: itemsError } = await supabase.from('order_items').insert(
-        items.map(item => {
-          const unitPrice = Number(item.price.replace(/[^\d.]/g, ''))
-          return { order_id: savedOrder.id, product_name: item.name, unit_price: unitPrice,
-            quantity: item.quantity, line_total: unitPrice * item.quantity }
-        })
-      )
-      if (itemsError) throw itemsError
+      if (!savedOrder) throw new Error('The order could not be confirmed. Please try again.')
       onOrderPlaced(newOrder)
       setOrderId(newOrderId)
       setOrderPlaced(true)
