@@ -150,7 +150,8 @@ function Checkout({
               </div>
             </div>
 
-            <form className="checkout-form" onSubmit={handleSubmit}>\n              {errorMessage && <p role="alert">{errorMessage}</p>}
+            <form className="checkout-form" onSubmit={handleSubmit}>
+              {errorMessage && <p role="alert">{errorMessage}</p>}
               <label>FULL NAME</label>
               <input
                 type="text"
