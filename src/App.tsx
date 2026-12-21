@@ -31,6 +31,7 @@ type CartProduct = Product & {
 function App() {
   const [currentPage, setCurrentPage] = useState('home')
   const [cartItems, setCartItems] = useState<CartProduct[]>([])
+  const [products, setProducts] = useState<Product[]>([])
   const [showSearch, setShowSearch] = useState(false)
   const [globalSearch, setGlobalSearch] = useState('')
   const [authUser, setAuthUser] = useState<User | null>(null)
@@ -74,6 +75,31 @@ function App() {
       return []
     }
   })
+
+  useEffect(() => {
+    let active = true
+    const loadFeaturedProducts = async () => {
+      const { data, error } = await supabase
+        .from('products')
+        .select('name, price, categories(name)')
+        .eq('is_active', true)
+        .order('name', { ascending: true })
+
+      if (!active) return
+      if (error) {
+        console.error('Featured products load failed:', error.message)
+        setProducts([])
+      } else {
+        setProducts((data ?? []).map((row: any) => ({
+          name: row.name,
+          category: String(row.categories?.name ?? 'JEWELLERY').toUpperCase(),
+          price: '₹' + Number(row.price).toLocaleString('en-IN'),
+        })))
+      }
+    }
+    void loadFeaturedProducts()
+    return () => { active = false }
+  }, [])
 
   useEffect(() => {
     let mounted = true
