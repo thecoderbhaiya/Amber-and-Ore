@@ -42,6 +42,7 @@ function App() {
   const [showSearch, setShowSearch] = useState(false)
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const [globalSearch, setGlobalSearch] = useState('')
+  const [shopCategory, setShopCategory] = useState('ALL')
   const [authUser, setAuthUser] = useState<User | null>(null)
   const [recentlyViewed, setRecentlyViewed] = useState<{ product_name: string; category: string; price: number; viewed_at: string }[]>([])
   const [newsletterEmail, setNewsletterEmail] = useState('')
@@ -398,6 +399,7 @@ function App() {
       <Shop
         onBack={() => setCurrentPage('home')}
         initialSearch={globalSearch}
+        initialCategory={shopCategory}
         wishlistItems={wishlistItems}
         onToggleWishlist={toggleWishlist}
         onViewed={trackRecentlyViewed}
@@ -434,7 +436,7 @@ function App() {
   }
 
   if (currentPage === 'collections') {
-    return <Collections onBack={() => setCurrentPage('home')} />
+    return <Collections onBack={() => setCurrentPage('home')} onSelectCategory={(category) => { setShopCategory(category); setGlobalSearch(''); setCurrentPage('shop') }} />
   }
 
   if (currentPage === 'story') {
@@ -728,9 +730,9 @@ function App() {
 
           <div className="category-grid">
             {['NECKLACES', 'RINGS', 'EARRINGS', 'BRACELETS'].map((item) => (
-              <div className="category" key={item}>
+              <button type="button" className="category" key={item} onClick={() => { setShopCategory(item); setGlobalSearch(''); setCurrentPage('shop') }}>
                 {item}
-              </div>
+              </button>
             ))}
           </div>
         </section>
