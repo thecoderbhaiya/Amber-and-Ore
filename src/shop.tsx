@@ -10,6 +10,7 @@ type Product = {
 function Shop({
   onBack,
   initialSearch = '',
+  initialCategory = 'ALL',
   wishlistItems,
   onToggleWishlist,
   onViewed,
@@ -17,6 +18,7 @@ function Shop({
 }: {
   onBack: () => void
   initialSearch?: string
+  initialCategory?: string
   wishlistItems: Product[]
   onToggleWishlist: (product: Product) => void
   onViewed: (product: Product) => void
@@ -26,12 +28,16 @@ function Shop({
   const [loading, setLoading] = useState(true)
   const [loadError, setLoadError] = useState('')
   const [search, setSearch] = useState(initialSearch)
-  const [category, setCategory] = useState('ALL')
+  const [category, setCategory] = useState(initialCategory)
   const [maxPrice, setMaxPrice] = useState('ALL')
 
   useEffect(() => {
     setSearch(initialSearch)
   }, [initialSearch])
+
+  useEffect(() => {
+    setCategory(initialCategory)
+  }, [initialCategory])
 
   useEffect(() => {
     let active = true
@@ -100,13 +106,13 @@ function Shop({
           ← BACK TO HOME
         </button>
         <p className="eyebrow">THE EMBER AND ORE COLLECTION</p>
-        <h1>Shop All</h1>
+        <h1>{category === "ALL" ? "Shop All" : `${category.charAt(0)}${category.slice(1).toLowerCase()}`}</h1>
         <p>Discover jewellery made for every timeless moment.</p>
       </section>
 
       <section className="shop-products">
         <div className="shop-toolbar">
-          <span>ALL JEWELLERY</span>
+          <span>{category === "ALL" ? "ALL JEWELLERY" : `${category} COLLECTION`}</span>
           <span>{loading ? 'LOADING…' : `${filteredProducts.length} PRODUCTS`}</span>
         </div>
 
