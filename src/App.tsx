@@ -401,6 +401,7 @@ function App() {
         wishlistItems={wishlistItems}
         onToggleWishlist={toggleWishlist}
         onViewed={trackRecentlyViewed}
+        onAddToCart={addToCart}
       />
     )
   }
