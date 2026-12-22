@@ -730,9 +730,9 @@ function App() {
 
           <div className="category-grid">
             {['NECKLACES', 'RINGS', 'EARRINGS', 'BRACELETS'].map((item) => (
-              <button type="button" className="category" key={item} onClick={() => { setShopCategory(item); setGlobalSearch(''); setCurrentPage('shop') }}>
+              <div className="category" key={item} role="button" tabIndex={0} onClick={() => { setShopCategory(item); setGlobalSearch(''); setCurrentPage('shop') }} onKeyDown={(event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); setShopCategory(item); setGlobalSearch(''); setCurrentPage('shop') } }}>
                 {item}
-              </button>
+              </div>
             ))}
           </div>
         </section>
