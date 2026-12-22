@@ -28,8 +28,15 @@ type CartProduct = Product & {
   quantity: number
 }
 
+const routePages = new Set(['home', 'shop', 'wishlist', 'faq', 'shipping', 'privacy', 'terms', 'collections', 'story', 'contact', 'cart', 'checkout', 'account', 'auth'])
+
+function pageFromPath(pathname: string) {
+  const segment = pathname.replace(/^\\/+|\\/+$/g, '') || 'home'
+  return routePages.has(segment) ? segment : 'home'
+}
+
 function App() {
-  const [currentPage, setCurrentPage] = useState('home')
+  const [currentPage, setCurrentPage] = useState(() => pageFromPath(window.location.pathname))
   const [cartItems, setCartItems] = useState<CartProduct[]>(() => {
     try {
       const saved = localStorage.getItem('ember-and-ore-cart')
@@ -48,6 +55,31 @@ function App() {
   const [newsletterEmail, setNewsletterEmail] = useState('')
   const [newsletterMessage, setNewsletterMessage] = useState('')
   const [newsletterBusy, setNewsletterBusy] = useState(false)
+
+  const navigateTo = (page: string, replace = false) => {
+    const safePage = routePages.has(page) ? page : 'home'
+    const nextPath = safePage === 'home' ? '/' : `/${safePage}`
+    if (window.location.pathname !== nextPath) {
+      if (replace) window.history.replaceState({ page: safePage }, '', nextPath)
+      else window.history.pushState({ page: safePage }, '', nextPath)
+    }
+    setCurrentPage(safePage)
+    setMobileMenuOpen(false)
+  }
+
+  useEffect(() => {
+    const handlePopState = () => {
+      setCurrentPage(pageFromPath(window.location.pathname))
+      setMobileMenuOpen(false)
+      setShowSearch(false)
+    }
+    window.addEventListener('popstate', handlePopState)
+    const initialPage = pageFromPath(window.location.pathname)
+    if (initialPage !== window.location.pathname.replace(/^\\/+|\\/+$/g, '') && initialPage === 'home') {
+      window.history.replaceState({ page: 'home' }, '', '/')
+    }
+    return () => window.removeEventListener('popstate', handlePopState)
+  }, [])
 
   const handleNewsletterSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault()
@@ -280,7 +312,7 @@ function App() {
       }, { onConflict: 'id' })
       if (profileError) throw profileError
     }
-    setCurrentPage('account')
+    navigateTo('account')
   }
 
   const trackRecentlyViewed = async (product: Product) => {
@@ -408,7 +440,7 @@ function App() {
   if (currentPage === 'auth') {
     return (
       <Auth
-        onBack={() => setCurrentPage('home')}
+        onBack={() => navigateTo('home')}
         onAuthSubmit={handleAuthSubmit}
       />
     )
@@ -417,7 +449,7 @@ function App() {
   if (currentPage === 'shop') {
     return (
       <Shop
-        onBack={() => setCurrentPage('home')}
+        onBack={() => navigateTo('home')}
         initialSearch={globalSearch}
         initialCategory={shopCategory}
         wishlistItems={wishlistItems}
@@ -433,48 +465,48 @@ function App() {
       <Wishlist
         items={wishlistItems}
         onRemove={toggleWishlist}
-        onBack={() => setCurrentPage('home')}
-        onShop={() => setCurrentPage('shop')}
+        onBack={() => navigateTo('home')}
+        onShop={() => navigateTo('shop')}
       />
     )
   }
 
   if (currentPage === 'faq') {
-    return <FAQ onBack={() => setCurrentPage('home')} />
+    return <FAQ onBack={() => navigateTo('home')} />
   }
 
   if (currentPage === 'shipping') {
-    return <ShippingReturns onBack={() => setCurrentPage('home')} />
+    return <ShippingReturns onBack={() => navigateTo('home')} />
   }
 
   if (currentPage === 'privacy') {
-    return <PrivacyPolicy onBack={() => setCurrentPage('home')} />
+    return <PrivacyPolicy onBack={() => navigateTo('home')} />
   }
 
   if (currentPage === 'terms') {
-    return <Terms onBack={() => setCurrentPage('home')} />
+    return <Terms onBack={() => navigateTo('home')} />
   }
 
   if (currentPage === 'collections') {
-    return <Collections onBack={() => setCurrentPage('home')} onSelectCategory={(category) => { setShopCategory(category); setGlobalSearch(''); setCurrentPage('shop') }} />
+    return <Collections onBack={() => navigateTo('home')} onSelectCategory={(category) => { setShopCategory(category); setGlobalSearch(''); navigateTo('shop') }} />
   }
 
   if (currentPage === 'story') {
-    return <OurStory onBack={() => setCurrentPage('home')} />
+    return <OurStory onBack={() => navigateTo('home')} />
   }
 
   if (currentPage === 'contact') {
-    return <Contact onBack={() => setCurrentPage('home')} />
+    return <Contact onBack={() => navigateTo('home')} />
   }
 
   if (currentPage === 'cart') {
     return (
       <Cart
-        onBack={() => setCurrentPage('home')}
+        onBack={() => navigateTo('home')}
         items={cartItems}
         onRemove={removeFromCart}
         onUpdateQuantity={updateQuantity}
-        onCheckout={() => setCurrentPage('checkout')}
+        onCheckout={() => navigateTo('checkout')}
       />
     )
   }
@@ -482,11 +514,11 @@ function App() {
   if (currentPage === 'checkout') {
     return (
       <Checkout
-        onBack={() => setCurrentPage('cart')}
+        onBack={() => navigateTo('cart')}
         items={cartItems}
         onOrderPlaced={saveOrder}
         userId={authUser?.id ?? null}
-        onRequireAuth={() => setCurrentPage('auth')}
+        onRequireAuth={() => navigateTo('auth')}
       />
     )
   }
@@ -494,13 +526,13 @@ function App() {
   if (currentPage === 'account') {
     return (
       <Account
-        onBack={() => setCurrentPage('home')}
+        onBack={() => navigateTo('home')}
         orders={orders}
         recentlyViewed={recentlyViewed}
         userEmail={authUser?.email ?? authUser?.phone ?? ''}
         userId={authUser?.id ?? ''}
         userName={String(authUser?.user_metadata?.full_name ?? '')}
-        onSignOut={async () => { await supabase.auth.signOut(); setCurrentPage('home') }}
+        onSignOut={async () => { await supabase.auth.signOut(); navigateTo('home') }}
       />
     )
   }
@@ -518,7 +550,7 @@ function App() {
         </div>
 
         <nav onClick={() => setMobileMenuOpen(false)}>
-          <a href="#" onClick={() => setCurrentPage('home')}>
+          <a href="#" onClick={() => navigateTo('home')}>
             HOME
           </a>
 
@@ -526,7 +558,7 @@ function App() {
             href="#shop"
             onClick={(e) => {
               e.preventDefault()
-              setCurrentPage('shop')
+              navigateTo('shop')
             }}
           >
             SHOP
@@ -536,7 +568,7 @@ function App() {
             href="#collections"
             onClick={(e) => {
               e.preventDefault()
-              setCurrentPage('collections')
+              navigateTo('collections')
             }}
           >
             COLLECTIONS
@@ -546,7 +578,7 @@ function App() {
             href="#story"
             onClick={(e) => {
               e.preventDefault()
-              setCurrentPage('story')
+              navigateTo('story')
             }}
           >
             OUR STORY
@@ -556,7 +588,7 @@ function App() {
             href="#contact"
             onClick={(e) => {
               e.preventDefault()
-              setCurrentPage('contact')
+              navigateTo('contact')
             }}
           >
             CONTACT
@@ -566,7 +598,7 @@ function App() {
             href="#faq"
             onClick={(e) => {
               e.preventDefault()
-              setCurrentPage('faq')
+              navigateTo('faq')
             }}
           >
             FAQ
@@ -576,7 +608,7 @@ function App() {
             href="#shipping"
             onClick={(e) => {
               e.preventDefault()
-              setCurrentPage('shipping')
+              navigateTo('shipping')
             }}
           >
             SHIPPING & RETURNS
@@ -586,7 +618,7 @@ function App() {
             href="#cart"
             onClick={(e) => {
               e.preventDefault()
-              setCurrentPage('cart')
+              navigateTo('cart')
             }}
           >
             CART
@@ -596,7 +628,7 @@ function App() {
             href="#account"
             onClick={(e) => {
               e.preventDefault()
-              setCurrentPage(authUser ? 'account' : 'auth')
+              navigateTo(authUser ? 'account' : 'auth')
             }}
           >
             ACCOUNT
@@ -606,7 +638,7 @@ function App() {
             href="#login"
             onClick={(e) => {
               e.preventDefault()
-              setCurrentPage('auth')
+              navigateTo('auth')
             }}
           >
             LOGIN / SIGN UP
@@ -644,7 +676,7 @@ function App() {
 
           <button
             type="button"
-            onClick={() => setCurrentPage('wishlist')}
+            onClick={() => navigateTo('wishlist')}
             aria-label="Open wishlist"
             style={{
               background: 'none',
@@ -660,7 +692,7 @@ function App() {
           <button
             type="button"
             className="profile-icon-button desktop-profile-button"
-            onClick={() => setCurrentPage(authUser ? 'account' : 'auth')}
+            onClick={() => navigateTo(authUser ? 'account' : 'auth')}
             aria-label={authUser ? 'Open profile and account settings' : 'Login or create account'}
             title="My Account"
           >
@@ -676,7 +708,7 @@ function App() {
         <form
           onSubmit={(e) => {
             e.preventDefault()
-            setCurrentPage('shop')
+            navigateTo('shop')
             setShowSearch(false)
           }}
           style={{
@@ -736,7 +768,7 @@ function App() {
               className="gold-button"
               onClick={(e) => {
                 e.preventDefault()
-                setCurrentPage('shop')
+                navigateTo('shop')
               }}
             >
               EXPLORE COLLECTION
@@ -750,7 +782,7 @@ function App() {
 
           <div className="category-grid">
             {['NECKLACES', 'RINGS', 'EARRINGS', 'BRACELETS'].map((item) => (
-              <div className="category" key={item} role="button" tabIndex={0} onClick={() => { setShopCategory(item); setGlobalSearch(''); setCurrentPage('shop') }} onKeyDown={(event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); setShopCategory(item); setGlobalSearch(''); setCurrentPage('shop') } }}>
+              <div className="category" key={item} role="button" tabIndex={0} onClick={() => { setShopCategory(item); setGlobalSearch(''); navigateTo('shop') }} onKeyDown={(event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); setShopCategory(item); setGlobalSearch(''); navigateTo('shop') } }}>
                 {item}
               </div>
             ))}
@@ -864,7 +896,7 @@ function App() {
             href="#faq"
             onClick={(e) => {
               e.preventDefault()
-              setCurrentPage('faq')
+              navigateTo('faq')
             }}
           >
             Frequently Asked Questions
@@ -876,7 +908,7 @@ function App() {
             href="#shipping"
             onClick={(e) => {
               e.preventDefault()
-              setCurrentPage('shipping')
+              navigateTo('shipping')
             }}
           >
             Shipping & Returns
@@ -888,7 +920,7 @@ function App() {
             href="#privacy"
             onClick={(e) => {
               e.preventDefault()
-              setCurrentPage('privacy')
+              navigateTo('privacy')
             }}
           >
             Privacy Policy
@@ -896,7 +928,7 @@ function App() {
         </p>
 
         <p>
-          <a href="#terms" onClick={(e) => { e.preventDefault(); setCurrentPage('terms') }}>
+          <a href="#terms" onClick={(e) => { e.preventDefault(); navigateTo('terms') }}>
             Terms & Conditions
           </a>
         </p>
