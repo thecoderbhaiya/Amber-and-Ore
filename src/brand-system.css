@@ -124,3 +124,64 @@ footer a:hover { text-decoration:underline; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior:auto!important; transition:none!important; animation:none!important; }
 }
+
+/* MOBILE LAYOUT HARDENING */
+@media (max-width: 850px) {
+  .shop-products, .collections-list { min-width: 0; }
+  .shop-toolbar { flex-wrap: wrap; align-items: center; gap: 8px 16px; line-height: 1.5; }
+  .shop-toolbar span { overflow-wrap: anywhere; }
+  .contact-content, .cart-content, .checkout-content, .account-content {
+    width: 100%;
+    min-width: 0;
+  }
+  .auth-card { width: 100%; }
+  .collection-card, .product-card { min-width: 0; }
+  .collection-info h2, .product-card h3 { overflow-wrap: anywhere; }
+}
+
+@media (max-width: 650px) {
+  .contact-page, .cart-page, .checkout-page, .auth-page {
+    padding: 24px 16px;
+  }
+  .contact-content { margin: 42px auto; }
+  .cart-content, .checkout-content, .account-content { margin: 42px auto; }
+  .contact-content h1 { font-size: clamp(40px, 11vw, 52px); }
+  .cart-content h1, .checkout-content h1 { line-height: 1.05; }
+  .auth-card { padding: 28px 18px; margin: 28px auto; }
+  .order-summary { min-width: 0; overflow-wrap: anywhere; }
+  .summary-item { align-items: flex-start; }
+  .summary-item > div { min-width: 0; }
+  .summary-item strong { white-space: normal; text-align: right; }
+  .summary-total { gap: 12px; flex-wrap: wrap; }
+  .cart-total { flex-wrap: wrap; }
+  .cart-total h2 { font-size: 24px; }
+  .cart-total strong { font-size: 20px; }
+  .cart-item { padding: 20px 12px; overflow-wrap: anywhere; }
+  .order-success { padding: 22px 16px; overflow-wrap: anywhere; }
+  .confirmation-details strong { overflow-wrap: anywhere; }
+  .newsletter form { flex-direction: column; gap: 10px; }
+  .newsletter input, .newsletter button { width: 100%; min-height: 48px; }
+  .contact-content input, .contact-content textarea,
+  .checkout-form input, .checkout-form textarea,
+  .auth-form > input { font-size: 16px; }
+  .back-button, .continue-shopping, .checkout-button,
+  .checkout-form button, .auth-submit { min-height: 46px; }
+  .navbar.mobile-menu-open nav { max-height: min(70vh, 440px); overflow-y: auto; }
+  .navbar.mobile-menu-open nav a { min-height: 44px; }
+}
+
+@media (max-width: 380px) {
+  .announcement { padding-inline: 10px; font-size: 7px; letter-spacing: 1px; }
+  .navbar { gap: 6px; }
+  .navbar .brand { font-size: 10px; letter-spacing: .7px; }
+  .navbar .brand-icon { width: 33px; height: 33px; font-size: 18px; }
+  .navbar .nav-icons { gap: 3px; }
+  .navbar .nav-icons button { min-width: 34px; min-height: 34px; }
+  .hero { min-height: 500px; padding: 48px 18px; }
+  .hero h1 { font-size: clamp(43px, 12vw, 52px); }
+  .category { min-height: 160px; padding: 18px 6px; font-size: 9px; }
+  .product-grid { gap: 9px; }
+  .product-card h3 { font-size: 15px; }
+  .product-card > p { font-size: 8px; }
+  .product-card .add-to-bag { width: calc(100% - 20px); margin-inline: 10px; padding-inline: 6px; letter-spacing: 1px; }
+}
