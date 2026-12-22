@@ -7,7 +7,7 @@ const faqGroups = [
     questions: [
       {
         question: 'How can I place an order?',
-        answer: 'Browse our collections, choose your favourite jewellery and add it to your bag. Proceed to checkout to place your order.',
+        answer: 'Browse the shop, choose your favourite jewellery and add it to your bag. You can review your items in the Shopping Bag and continue to checkout. Online payment and live order fulfilment are not enabled yet.',
       },
       {
         question: 'Can I change or cancel my order?',
@@ -24,11 +24,11 @@ const faqGroups = [
     questions: [
       {
         question: 'Which payment methods are accepted?',
-        answer: 'Available payment methods will be displayed at checkout once payment integration is enabled.',
+        answer: 'Online payment is not available yet. Payment options will be announced after the payment gateway is configured.',
       },
       {
         question: 'Is online payment secure?',
-        answer: 'We intend to use a secure payment gateway for online transactions. Payment integration will be completed before accepting live orders.',
+        answer: 'Online payment is not enabled yet. We will publish payment security details when the payment gateway is ready.',
       },
     ],
   },
@@ -37,15 +37,15 @@ const faqGroups = [
     questions: [
       {
         question: 'Do you offer shipping?',
-        answer: 'Our website is being prepared to offer shipping services. Available delivery locations and charges will be confirmed before checkout.',
+        answer: 'Shipping and courier fulfilment are not active yet. Delivery availability and charges will be confirmed before live orders are accepted.',
       },
       {
         question: 'How long does delivery take?',
-        answer: 'Estimated delivery timelines will be displayed once our shipping service is configured.',
+        answer: 'Delivery timelines are not available yet. They will be shared once shipping arrangements are active.',
       },
       {
         question: 'Can I track my order?',
-        answer: 'Order tracking functionality will be introduced as part of our order and shipping integration.',
+        answer: 'Live shipment tracking is not available yet. Tracking details will be provided once courier integration is active.',
       },
     ],
   },
@@ -54,11 +54,11 @@ const faqGroups = [
     questions: [
       {
         question: 'Can I return a product?',
-        answer: 'Please refer to our Shipping & Returns page for the applicable return conditions once the policy is finalized.',
+        answer: 'Yes. Return requests must be raised within 7 calendar days of delivery. Please read the Shipping & Returns page and contact support before sending an item back.',
       },
       {
         question: 'How will I receive my refund?',
-        answer: 'Refund methods and timelines will be confirmed in our final refund policy.',
+        answer: 'For an approved return, the item must first be received and inspected. Our support team will confirm the refund method and processing timeline.',
       },
     ],
   },
@@ -80,11 +80,11 @@ const faqGroups = [
     questions: [
       {
         question: 'Do I need an account to shop?',
-        answer: 'You can explore the website without an account. Account features are being prepared for customers.',
+        answer: 'You can browse the shop and use a guest shopping bag without signing in. Sign in to access your account, profile settings, order history and saved wishlist across devices.',
       },
       {
         question: 'How can I contact Ember and Ore?',
-        answer: 'Visit the Contact page on our website for customer support information.',
+        answer: 'Use the Contact page form to send us a message. Your message is submitted to our support database; email notifications are not configured yet.',
       },
     ],
   },
