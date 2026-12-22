@@ -13,12 +13,14 @@ function Shop({
   wishlistItems,
   onToggleWishlist,
   onViewed,
+  onAddToCart,
 }: {
   onBack: () => void
   initialSearch?: string
   wishlistItems: Product[]
   onToggleWishlist: (product: Product) => void
   onViewed: (product: Product) => void
+  onAddToCart: (product: Product) => void
 }) {
   const [products, setProducts] = useState<Product[]>([])
   const [loading, setLoading] = useState(true)
@@ -202,6 +204,16 @@ function Shop({
                     <p>{product.category}</p>
                     <h3>{product.name}</h3>
                     <strong>{product.price}</strong>
+                    <button
+                      type="button"
+                      className="add-to-bag"
+                      onClick={(event) => {
+                        event.stopPropagation()
+                        onAddToCart(product)
+                      }}
+                    >
+                      ADD TO BAG
+                    </button>
                   </article>
                 )
               })
