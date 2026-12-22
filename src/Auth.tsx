@@ -32,8 +32,11 @@ function Auth({
     setBusy(true)
     setMessage('')
     try {
-      const normalizedPhone = phone.replace(/[\\s()-]/g, '')
-      if (method === 'phone' && !/^\\+[1-9]\\d{7,14}$/.test(normalizedPhone)) {
+      if (otpSent && !/^\d{6}$/.test(otp.trim())) {
+        throw new Error('Enter the 6-digit verification code.');
+      }
+      const normalizedPhone = phone.replace(/[\s()-]/g, '')
+      if (method === 'phone' && ! /^\+[1-9]\d{7,14}$/.test(normalizedPhone)) {
         throw new Error('Enter a valid mobile number with country code, such as +919876543210.')
       }
       await onAuthSubmit({
@@ -101,7 +104,7 @@ function Auth({
           </>}
           {otpSent && <>
             <label>6-DIGIT VERIFICATION CODE</label>
-            <input type="text" inputMode="numeric" autoComplete="one-time-code" placeholder="Enter 6-digit OTP" value={otp} onChange={e => setOtp(e.target.value.replace(/\\D/g, '').slice(0, 6))} minLength={6} maxLength={6} required />
+            <input type="text" inputMode="numeric" autoComplete="one-time-code" placeholder="Enter 6-digit OTP" value={otp} onChange={e => setOtp(e.target.value.replace(/\D/g, '').slice(0, 6))} minLength={6} maxLength={6} required />
           </>}
           {message && <p role="status" className="auth-description">{message}</p>}
           <button className="auth-submit" type="submit" disabled={busy}>
