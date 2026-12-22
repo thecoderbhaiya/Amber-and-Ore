@@ -51,20 +51,40 @@ function App() {
 
   const handleNewsletterSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault()
+    if (newsletterBusy) return
+
     const email = newsletterEmail.trim().toLowerCase()
-    if (!email) return
+    if (!email) {
+      setNewsletterMessage('Please enter your email address.')
+      return
+    }
+
     setNewsletterBusy(true)
     setNewsletterMessage('')
-    const { error } = await supabase.from('newsletter_subscribers').insert({ email })
-    if (error) {
-      setNewsletterMessage(error.code === '23505'
-        ? 'This email is already subscribed.'
-        : 'Subscription could not be completed. Please try again.')
-    } else {
+
+    try {
+      const { error } = await supabase
+        .from('newsletter_subscribers')
+        .insert({ email })
+
+      if (error) {
+        if (error.code === '23505') {
+          setNewsletterMessage('This email is already subscribed.')
+        } else {
+          console.error('Newsletter subscription failed:', error)
+          setNewsletterMessage('We could not complete your subscription. Please try again.')
+        }
+        return
+      }
+
       setNewsletterMessage('Thank you for subscribing!')
       setNewsletterEmail('')
+    } catch (error) {
+      console.error('Newsletter request failed:', error)
+      setNewsletterMessage('A connection issue occurred. Please check your internet and try again.')
+    } finally {
+      setNewsletterBusy(false)
     }
-    setNewsletterBusy(false)
   }
 
   const [wishlistItems, setWishlistItems] = useState<Product[]>(() => {
@@ -816,15 +836,21 @@ function App() {
             <input
               type="email"
               placeholder="Enter your email address"
+              aria-label="Email address for newsletter"
+              autoComplete="email"
+              maxLength={254}
               value={newsletterEmail}
-              onChange={(event) => setNewsletterEmail(event.target.value)}
+              onChange={(event) => {
+                setNewsletterEmail(event.target.value)
+                if (newsletterMessage) setNewsletterMessage('')
+              }}
               required
             />
             <button type="submit" disabled={newsletterBusy}>
               {newsletterBusy ? 'PLEASE WAIT…' : 'SUBSCRIBE'}
             </button>
           </form>
-          {newsletterMessage && <p role="status">{newsletterMessage}</p>}
+          {newsletterMessage && <p role="status" aria-live="polite">{newsletterMessage}</p>}
         </section>
       </main>
 
