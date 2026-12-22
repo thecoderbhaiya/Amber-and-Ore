@@ -36,7 +36,7 @@ function Auth({
         throw new Error('Enter the 6-digit verification code.');
       }
       const normalizedPhone = phone.replace(/[\s()-]/g, '')
-      if (method === 'phone' && ! /^\+[1-9]\d{7,14}$/.test(normalizedPhone)) {
+      if (method === 'phone' &&!/^\+[1-9]\d{7,14}$/.test(normalizedPhone)) {
         throw new Error('Enter a valid mobile number with country code, such as +919876543210.')
       }
       await onAuthSubmit({
