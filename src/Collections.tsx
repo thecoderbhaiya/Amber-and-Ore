@@ -22,7 +22,7 @@ const categories = [
   },
 ]
 
-function Collections({ onBack }: { onBack: () => void }) {
+function Collections({ onBack, onSelectCategory }: { onBack: () => void; onSelectCategory: (category: string) => void }) {
   return (
     <main className="collections-page">
       <section className="collections-heading">
@@ -36,7 +36,7 @@ function Collections({ onBack }: { onBack: () => void }) {
 
       <section className="collections-list">
         {categories.map((category) => (
-          <article className="collection-card" key={category.name}>
+          <article className="collection-card" key={category.name} role="button" tabIndex={0} onClick={() => onSelectCategory(category.name.toUpperCase())} onKeyDown={(event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); onSelectCategory(category.name.toUpperCase()) } }}>
             <div className="collection-image">
               <span>E&O</span>
             </div>
