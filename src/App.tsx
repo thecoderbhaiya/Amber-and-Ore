@@ -596,7 +596,7 @@ function App() {
             href="#account"
             onClick={(e) => {
               e.preventDefault()
-              setCurrentPage('account')
+              setCurrentPage(authUser ? 'account' : 'auth')
             }}
           >
             ACCOUNT
