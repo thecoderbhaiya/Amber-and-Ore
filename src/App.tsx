@@ -51,6 +51,7 @@ function App() {
   const [globalSearch, setGlobalSearch] = useState('')
   const [shopCategory, setShopCategory] = useState('ALL')
   const [authUser, setAuthUser] = useState<User | null>(null)
+  const [authInitialized, setAuthInitialized] = useState(false)
   const [recentlyViewed, setRecentlyViewed] = useState<{ product_name: string; category: string; price: number; viewed_at: string }[]>([])
   const [newsletterEmail, setNewsletterEmail] = useState('')
   const [newsletterMessage, setNewsletterMessage] = useState('')
@@ -165,13 +166,23 @@ function App() {
   useEffect(() => {
     let mounted = true
     supabase.auth.getSession().then(({ data }) => {
-      if (mounted) setAuthUser(data.session?.user ?? null)
+      if (mounted) {
+        setAuthUser(data.session?.user ?? null)
+        setAuthInitialized(true)
+      }
     })
     const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => {
       setAuthUser(session?.user ?? null)
+      setAuthInitialized(true)
     })
     return () => { mounted = false; listener.subscription.unsubscribe() }
   }, [])
+
+  useEffect(() => {
+    if (authInitialized && currentPage === 'account' && !authUser) {
+      navigateTo('auth', true)
+    }
+  }, [authInitialized, authUser, currentPage])
 
   useEffect(() => {
     if (!authUser) { setRecentlyViewed([]); return }
