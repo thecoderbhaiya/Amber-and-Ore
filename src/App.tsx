@@ -560,7 +560,7 @@ function App() {
           <span>EMBER AND ORE</span>
         </div>
 
-        <nav onClick={() => setMobileMenuOpen(false)}>
+        <nav id="primary-navigation" onClick={() => setMobileMenuOpen(false)}>
           <a href="#" onClick={() => navigateTo('home')}>
             HOME
           </a>
@@ -663,11 +663,15 @@ function App() {
             onClick={() => setMobileMenuOpen((open) => !open)}
             aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open account and navigation menu'}
             aria-expanded={mobileMenuOpen}
+            aria-controls="primary-navigation"
             title="Menu"
           >
             <svg viewBox="0 0 24 24" aria-hidden="true">
-              <circle cx="12" cy="8" r="3.5" />
-              <path d="M4.8 20c.5-4 3.1-6 7.2-6s6.7 2 7.2 6" />
+              {mobileMenuOpen ? (
+                <path d="M6 6l12 12M18 6L6 18" />
+              ) : (
+                <path d="M3 6h18M3 12h18M3 18h18" />
+              )}
             </svg>
           </button>
           <button
