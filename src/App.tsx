@@ -31,7 +31,7 @@ type CartProduct = Product & {
 const routePages = new Set(['home', 'shop', 'wishlist', 'faq', 'shipping', 'privacy', 'terms', 'collections', 'story', 'contact', 'cart', 'checkout', 'account', 'auth'])
 
 function pageFromPath(pathname: string) {
-  const segment = pathname.replace(/^\\/+|\\/+$/g, '') || 'home'
+  const segment = pathname.replace(/^\/+|\/+$/g, '') || 'home'
   return routePages.has(segment) ? segment : 'home'
 }
 
@@ -75,7 +75,7 @@ function App() {
     }
     window.addEventListener('popstate', handlePopState)
     const initialPage = pageFromPath(window.location.pathname)
-    if (initialPage !== window.location.pathname.replace(/^\\/+|\\/+$/g, '') && initialPage === 'home') {
+    if (initialPage !== window.location.pathname.replace(/^\/+|\/+$/g, '') && initialPage === 'home') {
       window.history.replaceState({ page: 'home' }, '', '/')
     }
     return () => window.removeEventListener('popstate', handlePopState)
