@@ -706,6 +706,45 @@ function App() {
 
           <button
             type="button"
+            onClick={() => navigateTo('cart')}
+            aria-label={`Open shopping cart with ${cartItems.reduce((total, item) => total + item.quantity, 0)} items`}
+            title="Shopping Bag"
+            style={{
+              position: 'relative',
+              background: 'none',
+              border: 'none',
+              fontSize: '24px',
+              cursor: 'pointer',
+              color: '#94713e',
+              padding: '4px 8px',
+            }}
+          >
+            ♧
+            <span
+              aria-live="polite"
+              aria-atomic="true"
+              style={{
+                position: 'absolute',
+                top: '-3px',
+                right: '-2px',
+                minWidth: '17px',
+                height: '17px',
+                padding: '0 4px',
+                borderRadius: '999px',
+                background: '#c5a46d',
+                color: '#171511',
+                fontSize: '11px',
+                fontWeight: 700,
+                lineHeight: '17px',
+                textAlign: 'center',
+                boxSizing: 'border-box',
+              }}
+            >
+              {cartItems.reduce((total, item) => total + item.quantity, 0)}
+            </span>
+          </button>
+          <button
+            type="button"
             className="profile-icon-button desktop-profile-button"
             onClick={() => navigateTo(authUser ? 'account' : 'auth')}
             aria-label={authUser ? 'Open profile and account settings' : 'Login or create account'}
