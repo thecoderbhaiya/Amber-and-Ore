@@ -706,6 +706,48 @@ function App() {
 
           <button
             type="button"
+            onClick={() => navigateTo('cart')}
+            aria-label={`Open shopping cart with ${cartItems.reduce((total, item) => total + item.quantity, 0)} items`}
+            title="Shopping Bag"
+            style={{
+              position: 'relative',
+              background: 'none',
+              border: 'none',
+              fontSize: '24px',
+              cursor: 'pointer',
+              color: '#94713e',
+              padding: '4px 8px',
+            }}
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true" style={{ width: '24px', height: '24px', fill: 'none', stroke: 'currentColor', strokeWidth: 1.5, verticalAlign: 'middle' }}>
+              <path d="M5 8h14l1 13H4L5 8Z" />
+              <path d="M9 8V6a3 3 0 0 1 6 0v2" />
+            </svg>
+            <span
+              aria-live="polite"
+              aria-atomic="true"
+              style={{
+                position: 'absolute',
+                top: '-3px',
+                right: '-2px',
+                minWidth: '17px',
+                height: '17px',
+                padding: '0 4px',
+                borderRadius: '999px',
+                background: '#c5a46d',
+                color: '#171511',
+                fontSize: '11px',
+                fontWeight: 700,
+                lineHeight: '17px',
+                textAlign: 'center',
+                boxSizing: 'border-box',
+              }}
+            >
+              {cartItems.reduce((total, item) => total + item.quantity, 0)}
+            </span>
+          </button>
+          <button
+            type="button"
             className="profile-icon-button desktop-profile-button"
             onClick={() => navigateTo(authUser ? 'account' : 'auth')}
             aria-label={authUser ? 'Open profile and account settings' : 'Login or create account'}
