@@ -139,7 +139,22 @@ function Auth({
         {!resetMode && (
           <p className="auth-switch">
             {forgotMode ? 'Remembered your password?' : mode === 'signup' ? 'Already have an account?' : 'Forgot your password?'}
-            <button type="button" onClick={() => { setForgotMode(!forgotMode); setMessage(''); setPassword(''); setConfirmPassword('') }}>
+            <button
+              type="button"
+              onClick={() => {
+                if (forgotMode) {
+                  setForgotMode(false)
+                  setMessage('')
+                } else if (mode === 'signup') {
+                  changeMode('login')
+                } else {
+                  setForgotMode(true)
+                  setMessage('')
+                }
+                setPassword('')
+                setConfirmPassword('')
+              }}
+            >
               {forgotMode ? 'LOGIN' : mode === 'login' ? 'RESET PASSWORD' : 'LOGIN'}
             </button>
           </p>
