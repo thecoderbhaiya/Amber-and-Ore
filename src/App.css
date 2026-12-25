@@ -1292,3 +1292,234 @@ button.account-menu-row{cursor:pointer}
   .mobile-profile-toggle{display:none!important}
   .desktop-profile-button{display:inline-flex}
 }
+
+
+/* CART BADGE + MOBILE PAGE FINISHING */
+.cart-header-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 19px !important;
+  height: 19px !important;
+  padding: 0 5px !important;
+  border: 1px solid #f0d9a6;
+  border-radius: 999px;
+  background: #c7a15d !important;
+  color: #100d08 !important;
+  font-variant-numeric: tabular-nums;
+  font-size: 10px !important;
+  font-weight: 700;
+  line-height: 1 !important;
+  white-space: nowrap;
+  pointer-events: none;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, .35);
+}
+
+.contact-page,
+.cart-page {
+  width: 100%;
+  overflow-x: clip;
+}
+
+.contact-content {
+  width: min(100%, 650px);
+  padding: 0;
+}
+
+.contact-content > p:not(.contact-label) {
+  color: #ded3c2;
+  font-size: 14px;
+  line-height: 1.8;
+}
+
+.contact-content input,
+.contact-content textarea {
+  min-width: 0;
+  border-radius: 2px;
+  font-size: 16px;
+}
+
+.contact-content textarea {
+  min-height: 140px;
+  resize: vertical;
+}
+
+.contact-content form button:disabled {
+  cursor: wait;
+  opacity: .7;
+}
+
+.cart-content {
+  width: min(100%, 820px);
+  padding: 0;
+}
+
+.cart-count {
+  margin: 12px 0 28px;
+  color: #d0c4b2;
+  font-size: 12px;
+  letter-spacing: 1px;
+}
+
+.cart-items-list {
+  width: 100%;
+}
+
+.cart-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 24px 8px;
+  text-align: left;
+}
+
+.cart-item-details {
+  min-width: 0;
+}
+
+.cart-item-details h2 {
+  color: #fff8ec;
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 27px;
+  font-weight: 400;
+  overflow-wrap: anywhere;
+}
+
+.cart-item-details strong {
+  display: inline-block;
+  margin-top: 10px;
+  color: #f0d9a6;
+}
+
+.cart-item-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex: 0 0 auto;
+}
+
+.cart-item-actions .quantity-control {
+  gap: 14px;
+  margin: 8px 0;
+}
+
+.cart-remove-button {
+  padding: 8px 10px;
+  border: 0;
+  background: transparent;
+  color: #f0d9a6;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  cursor: pointer;
+  font-size: 10px;
+  letter-spacing: 1.5px;
+}
+
+.empty-cart-state {
+  padding: 26px 12px;
+  border: 1px solid var(--eo-line, #59472d);
+}
+
+@media (max-width: 600px) {
+  .contact-page,
+  .cart-page {
+    min-height: 100svh;
+    padding: 24px 16px 40px;
+  }
+
+  .contact-content,
+  .cart-content {
+    margin: 42px auto 24px;
+  }
+
+  .contact-label,
+  .cart-label {
+    font-size: 9px;
+    letter-spacing: 2px;
+    line-height: 1.6;
+  }
+
+  .contact-content h1,
+  .cart-content h1 {
+    font-size: clamp(40px, 12vw, 52px);
+    line-height: 1.05;
+  }
+
+  .contact-content form {
+    gap: 13px;
+    margin-top: 28px;
+  }
+
+  .contact-content input,
+  .contact-content textarea {
+    padding: 15px 14px;
+  }
+
+  .contact-content form button,
+  .checkout-button,
+  .continue-shopping {
+    min-height: 50px;
+    width: 100%;
+    padding: 14px 16px;
+    font-size: 10px;
+    letter-spacing: 1.3px;
+  }
+
+  .cart-item {
+    align-items: stretch;
+    gap: 12px;
+    padding: 20px 2px;
+  }
+
+  .cart-item-details h2 {
+    font-size: 22px;
+    line-height: 1.15;
+  }
+
+  .cart-item-actions .quantity-control {
+    gap: 9px;
+  }
+
+  .quantity-control button {
+    width: 36px;
+    height: 36px;
+    flex: 0 0 36px;
+  }
+
+  .cart-total {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 8px;
+    margin: 24px auto;
+    padding: 18px 4px;
+  }
+
+  .cart-total h2 {
+    font-size: 23px;
+  }
+
+  .cart-total strong {
+    font-size: 21px;
+  }
+
+  .cart-content > .continue-shopping {
+    margin-top: 10px;
+  }
+}
+
+@media (max-width: 360px) {
+  .cart-item {
+    flex-direction: column;
+  }
+
+  .cart-item-actions {
+    flex-direction: row;
+    justify-content: space-between;
+  }
+
+  .contact-page,
+  .cart-page {
+    padding-inline: 13px;
+  }
+}
