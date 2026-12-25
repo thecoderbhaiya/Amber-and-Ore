@@ -726,6 +726,7 @@ function App() {
               <path d="M9 8V6a3 3 0 0 1 6 0v2" />
             </svg>
             <span
+              className="cart-header-badge"
               aria-live="polite"
               aria-atomic="true"
               style={{
