@@ -121,8 +121,10 @@ function Auth({
             <label>FULL NAME</label>
             <input type="text" placeholder="Enter your full name" value={name} onChange={e => setName(e.target.value)} autoComplete="name" maxLength={100} required />
           </>}
-          <label>EMAIL ADDRESS</label>
-          <input type="email" placeholder="Enter your email address" value={email} onChange={e => setEmail(e.target.value)} autoComplete="email" maxLength={254} required />
+          {!resetMode && <>
+            <label>EMAIL ADDRESS</label>
+            <input type="email" placeholder="Enter your email address" value={email} onChange={e => setEmail(e.target.value)} autoComplete="email" maxLength={254} required />
+          </>}
           {!forgotMode && <>
             <label>{resetMode ? 'NEW PASSWORD' : 'PASSWORD'}</label>
             <input type="password" placeholder="Minimum 8 characters" value={password} onChange={e => setPassword(e.target.value)} autoComplete={resetMode || mode === 'signup' ? 'new-password' : 'current-password'} minLength={8} required />
