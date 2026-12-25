@@ -1,13 +1,11 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { supabase } from './supabase'
 
 export type AuthDetails = {
   name: string
   email: string
-  phone: string
-  otp: string
-  method: 'email' | 'phone'
-  action: 'send' | 'verify'
-  mode: 'login' | 'signup'
+  password: string
+  action: 'signup' | 'login' | 'forgot' | 'reset'
 }
 
 function Auth({
@@ -18,39 +16,73 @@ function Auth({
   onAuthSubmit: (details: AuthDetails) => Promise<void>
 }) {
   const [mode, setMode] = useState<'login' | 'signup'>('signup')
-  const [method, setMethod] = useState<'email' | 'phone'>('email')
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
-  const [phone, setPhone] = useState('')
-  const [otp, setOtp] = useState('')
-  const [otpSent, setOtpSent] = useState(false)
+  const [password, setPassword] = useState('')
+  const [confirmPassword, setConfirmPassword] = useState('')
   const [busy, setBusy] = useState(false)
   const [message, setMessage] = useState('')
+  const [messageType, setMessageType] = useState<'error' | 'success'>('error')
+  const [forgotMode, setForgotMode] = useState(false)
+  const [resetMode, setResetMode] = useState(
+    () => new URLSearchParams(window.location.search).get('reset-password') === 'true',
+  )
+
+  useEffect(() => {
+    const { data: listener } = supabase.auth.onAuthStateChange((event) => {
+      if (event === 'PASSWORD_RECOVERY') {
+        setResetMode(true)
+        setForgotMode(false)
+        setMode('login')
+        setPassword('')
+        setConfirmPassword('')
+        setMessage('Enter your new password below.')
+        setMessageType('success')
+      }
+    })
+    return () => listener.subscription.unsubscribe()
+  }, [])
+
+  const showMessage = (text: string, type: 'error' | 'success' = 'error') => {
+    setMessage(text)
+    setMessageType(type)
+  }
 
   const submit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault()
+    if (busy) return
     setBusy(true)
     setMessage('')
     try {
-      if (otpSent && !/^\d{6}$/.test(otp.trim())) {
-        throw new Error('Enter the 6-digit verification code.');
+      if (forgotMode) {
+        await onAuthSubmit({ name: '', email: email.trim().toLowerCase(), password: '', action: 'forgot' })
+        showMessage('If an account exists for this email, a password reset link has been sent. Check your inbox and Spam folder.', 'success')
+        return
       }
-      const normalizedPhone = phone.replace(/[\s()-]/g, '')
-      if (method === 'phone' &&!/^\+[1-9]\d{7,14}$/.test(normalizedPhone)) {
-        throw new Error('Enter a valid mobile number with country code, such as +919876543210.')
+      if (resetMode) {
+        if (password.length < 8) throw new Error('Password must be at least 8 characters long.')
+        if (password !== confirmPassword) throw new Error('Passwords do not match.')
+        await onAuthSubmit({ name: '', email: email.trim().toLowerCase(), password, action: 'reset' })
+        setResetMode(false)
+        window.history.replaceState({}, '', '/auth')
+        setPassword('')
+        setConfirmPassword('')
+        showMessage('Password updated successfully. You can now log in with your new password.', 'success')
+        setMode('login')
+        return
       }
-      await onAuthSubmit({
-        name: name.trim(), email: email.trim().toLowerCase(), phone: normalizedPhone,
-        otp: otp.trim(), method, action: otpSent ? 'verify' : 'send', mode,
-      })
-      if (!otpSent) {
-        setOtpSent(true)
-        setMessage(method === 'email'
-          ? 'If email OTP is enabled, a 6-digit code will arrive in your inbox. Check Spam too.'
-          : 'OTP request submitted. Enter the SMS code when it arrives.')
+      if (mode === 'signup') {
+        if (!name.trim()) throw new Error('Please enter your full name.')
+        if (password.length < 8) throw new Error('Password must be at least 8 characters long.')
+        if (password !== confirmPassword) throw new Error('Passwords do not match.')
+        await onAuthSubmit({ name: name.trim(), email: email.trim().toLowerCase(), password, action: 'signup' })
+        showMessage('Your account has been created successfully.', 'success')
+      } else {
+        if (password.length < 8) throw new Error('Password must be at least 8 characters long.')
+        await onAuthSubmit({ name: '', email: email.trim().toLowerCase(), password, action: 'login' })
       }
     } catch (error) {
-      setMessage(error instanceof Error ? error.message : 'Could not complete authentication. Please try again.')
+      showMessage(error instanceof Error ? error.message : 'Authentication failed. Please try again.')
     } finally {
       setBusy(false)
     }
@@ -58,17 +90,15 @@ function Auth({
 
   const changeMode = (next: 'login' | 'signup') => {
     setMode(next)
-    setOtpSent(false)
-    setOtp('')
+    setForgotMode(false)
+    setResetMode(false)
+    setPassword('')
+    setConfirmPassword('')
     setMessage('')
+    window.history.replaceState({}, '', '/auth')
   }
 
-  const changeMethod = (next: 'email' | 'phone') => {
-    setMethod(next)
-    setOtpSent(false)
-    setOtp('')
-    setMessage('')
-  }
+  const title = resetMode ? 'Set New Password' : forgotMode ? 'Reset Your Password' : mode === 'signup' ? 'Create Your Account' : 'Welcome Back'
 
   return (
     <div className="auth-page">
@@ -76,46 +106,63 @@ function Auth({
       <div className="auth-card">
         <div className="auth-brand">E&O</div>
         <p className="checkout-label">EMBER AND ORE</p>
-        <h1>{mode === 'signup' ? 'Create Your Account' : 'Welcome Back'}</h1>
+        <h1>{title}</h1>
         <p className="auth-description">
-          {mode === 'signup' ? 'Create your account with Gmail or mobile number.' : 'Sign in securely with Gmail or mobile number.'}
+          {resetMode ? 'Choose a new password for your account.' : forgotMode ? 'Enter your account email and we will send a secure reset link.' : mode === 'signup' ? 'Create your account using your email and password.' : 'Sign in securely using your email and password.'}
         </p>
-        <div className="auth-tabs">
-          <button className={mode === 'login' ? 'active' : ''} onClick={() => changeMode('login')} type="button">LOGIN</button>
-          <button className={mode === 'signup' ? 'active' : ''} onClick={() => changeMode('signup')} type="button">CREATE ACCOUNT</button>
-        </div>
-        <p className="auth-method-label">{mode === 'signup' ? 'CHOOSE HOW TO CREATE YOUR ACCOUNT' : 'CHOOSE HOW TO SIGN IN'}</p>
-        <div className="auth-tabs auth-method-tabs">
-          <button className={method === 'email' ? 'active' : ''} onClick={() => changeMethod('email')} type="button">✉ CONTINUE WITH GMAIL</button>
-          <button className={method === 'phone' ? 'active' : ''} onClick={() => changeMethod('phone')} type="button">▯ CONTINUE WITH MOBILE</button>
-        </div>
+        {!forgotMode && !resetMode && (
+          <div className="auth-tabs">
+            <button className={mode === 'login' ? 'active' : ''} onClick={() => changeMode('login')} type="button">LOGIN</button>
+            <button className={mode === 'signup' ? 'active' : ''} onClick={() => changeMode('signup')} type="button">CREATE ACCOUNT</button>
+          </div>
+        )}
         <form className="auth-form" onSubmit={submit}>
-          {mode === 'signup' && <>
+          {mode === 'signup' && !forgotMode && !resetMode && <>
             <label>FULL NAME</label>
-            <input type="text" placeholder="Enter your full name" value={name} onChange={e => setName(e.target.value)} required disabled={otpSent} />
+            <input type="text" placeholder="Enter your full name" value={name} onChange={e => setName(e.target.value)} autoComplete="name" maxLength={100} required />
           </>}
-          {method === 'email' ? <>
-            <label>GMAIL / EMAIL ADDRESS</label>
-            <input type="email" placeholder="Enter your Gmail address" value={email} onChange={e => setEmail(e.target.value)} required disabled={otpSent} />
-          </> : <>
-            <label>MOBILE NUMBER</label>
-            <input type="tel" placeholder="+91 9876543210" value={phone} onChange={e => setPhone(e.target.value)} required disabled={otpSent} />
-            <p className="auth-description">Include your country code, for example +91 for India. SMS delivery must be enabled.</p>
+          {!resetMode && <>
+            <label>EMAIL ADDRESS</label>
+            <input type="email" placeholder="Enter your email address" value={email} onChange={e => setEmail(e.target.value)} autoComplete="email" maxLength={254} required />
           </>}
-          {otpSent && <>
-            <label>6-DIGIT VERIFICATION CODE</label>
-            <input type="text" inputMode="numeric" autoComplete="one-time-code" placeholder="Enter 6-digit OTP" value={otp} onChange={e => setOtp(e.target.value.replace(/\D/g, '').slice(0, 6))} minLength={6} maxLength={6} required />
+          {!forgotMode && <>
+            <label>{resetMode ? 'NEW PASSWORD' : 'PASSWORD'}</label>
+            <input type="password" placeholder="Minimum 8 characters" value={password} onChange={e => setPassword(e.target.value)} autoComplete={resetMode || mode === 'signup' ? 'new-password' : 'current-password'} minLength={8} required />
+            {(mode === 'signup' || resetMode) && <>
+              <label>CONFIRM PASSWORD</label>
+              <input type="password" placeholder="Re-enter your password" value={confirmPassword} onChange={e => setConfirmPassword(e.target.value)} autoComplete="new-password" minLength={8} required />
+            </>}
           </>}
-          {message && <p role="status" className="auth-description">{message}</p>}
+          {message && <p role="status" aria-live="polite" className="auth-description" style={{ color: messageType === 'success' ? '#52734d' : '#a33b32' }}>{message}</p>}
           <button className="auth-submit" type="submit" disabled={busy}>
-            {busy ? 'PLEASE WAIT…' : otpSent ? 'VERIFY & CREATE ACCOUNT' : mode === 'signup' ? 'CREATE ACCOUNT & SEND CODE' : 'SEND LOGIN CODE'}
+            {busy ? 'PLEASE WAIT…' : resetMode ? 'UPDATE PASSWORD' : forgotMode ? 'SEND RESET LINK' : mode === 'signup' ? 'CREATE ACCOUNT' : 'LOGIN'}
           </button>
-          {otpSent && <button className="auth-submit" type="button" onClick={() => { setOtpSent(false); setOtp(''); setMessage('') }}>CHANGE {method === 'email' ? 'EMAIL' : 'NUMBER'}</button>}
         </form>
-        <p className="auth-switch">
-          {mode === 'signup' ? 'Already have an account?' : "Don't have an account?"}
-          <button type="button" onClick={() => changeMode(mode === 'signup' ? 'login' : 'signup')}>{mode === 'signup' ? 'LOGIN' : 'SIGN UP'}</button>
-        </p>
+        {!resetMode && (
+          <p className="auth-switch">
+            {forgotMode ? 'Remembered your password?' : mode === 'signup' ? 'Already have an account?' : 'Forgot your password?'}
+            <button
+              type="button"
+              onClick={() => {
+                if (forgotMode) {
+                  setForgotMode(false)
+                  setMessage('')
+                } else if (mode === 'signup') {
+                  changeMode('login')
+                } else {
+                  setForgotMode(true)
+                  setMessage('')
+                }
+                setPassword('')
+                setConfirmPassword('')
+              }}
+            >
+              {forgotMode ? 'LOGIN' : mode === 'login' ? 'RESET PASSWORD' : 'LOGIN'}
+            </button>
+          </p>
+        )}
+        {forgotMode && <p className="auth-switch">New to Ember & Ore?<button type="button" onClick={() => changeMode('signup')}>CREATE ACCOUNT</button></p>}
+        {resetMode && <p className="auth-switch"><button type="button" onClick={() => changeMode('login')}>BACK TO LOGIN</button></p>}
         <p className="auth-footer">TIMELESS ELEGANCE · FINE JEWELLERY</p>
       </div>
     </div>
