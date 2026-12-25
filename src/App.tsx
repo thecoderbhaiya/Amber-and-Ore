@@ -807,139 +807,102 @@ function App() {
         </form>
       )}
 
-      <main>
-        <section className="hero">
-          <div className="hero-content">
-            <p>THE ART OF FINE JEWELLERY</p>
-
-            <h1>
-              Elegance That<br />
-              <em>Lasts Forever.</em>
-            </h1>
-
-            <p>
-              Discover timeless creations crafted
-              to celebrate your individuality.
-            </p>
-
-            <a
-              href="#shop"
-              className="gold-button"
-              onClick={(e) => {
-                e.preventDefault()
-                navigateTo('shop')
-              }}
-            >
-              EXPLORE COLLECTION
-            </a>
+      <main className="eo-home">
+        <section className="eo-heritage-hero">
+          <div className="eo-hero-copy">
+            <p className="eyebrow">A LEGACY OF INDIAN CRAFT · EMBER & ORE</p>
+            <span className="eo-hero-rule" aria-hidden="true">✦</span>
+            <h1>Jewellery with<br /><em>a royal soul.</em></h1>
+            <p>Discover timeless pieces inspired by heritage, shaped for the way you live today.</p>
+            <div className="eo-hero-actions">
+              <button className="eo-primary-cta" onClick={() => navigateTo('shop')}>EXPLORE THE COLLECTION <span>↗</span></button>
+              <button className="eo-text-cta" onClick={() => navigateTo('story')}>OUR STORY <span>→</span></button>
+            </div>
+            <div className="eo-hero-note"><span>✧</span> TIMELESS DESIGN. MEANINGFUL DETAIL.</div>
           </div>
+          <div className="eo-hero-art" role="img" aria-label="Royal jewellery presentation in a dark gold setting">
+            <div className="eo-art-frame"><span className="eo-art-monogram">E&O</span><span className="eo-art-caption">THE HERITAGE EDITION</span></div>
+          </div>
+          <div className="eo-vertical-mark">EMBER & ORE · TIMELESS ALWAYS</div>
         </section>
 
-        <section className="collections" id="collections">
-          <p className="eyebrow">CURATED FOR YOU</p>
-          <h2>Discover Our Collections</h2>
+        <section className="eo-trust-strip" aria-label="Shopping benefits">
+          <div><span>✧</span><p><strong>CRAFTED WITH CARE</strong><small>Thoughtful details, lasting beauty</small></p></div>
+          <div><span>◇</span><p><strong>COMPLIMENTARY SHIPPING</strong><small>On orders above ₹5,000</small></p></div>
+          <div><span>♧</span><p><strong>SECURE CHECKOUT</strong><small>Shop with confidence</small></p></div>
+          <div><span>↺</span><p><strong>EASY RETURNS</strong><small>Within 7 days</small></p></div>
+        </section>
 
-          <div className="category-grid">
-            {['NECKLACES', 'RINGS', 'EARRINGS', 'BRACELETS'].map((item) => (
-              <div className="category" key={item} role="button" tabIndex={0} onClick={() => { setShopCategory(item); setGlobalSearch(''); navigateTo('shop') }} onKeyDown={(event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); setShopCategory(item); setGlobalSearch(''); navigateTo('shop') } }}>
-                {item}
-              </div>
+        <section className="eo-collection-editorial" id="collections">
+          <div className="eo-section-heading">
+            <p className="eyebrow">THE EMBER & ORE SELECTION</p>
+            <h2>Find the piece that<br /><em>feels like you.</em></h2>
+            <p>From everyday signatures to keepsakes for the extraordinary.</p>
+          </div>
+          <div className="eo-collection-grid">
+            {[
+              { name: 'Necklaces', tag: 'THE STATEMENT', art: 'necklace' },
+              { name: 'Rings', tag: 'THE SIGNATURE', art: 'ring' },
+              { name: 'Earrings', tag: 'THE FINISHING TOUCH', art: 'earring' },
+              { name: 'Bracelets', tag: 'THE EVERYDAY HEIRLOOM', art: 'bracelet' },
+            ].map((item, index) => (
+              <button className={'eo-collection-tile eo-art-' + item.art} key={item.name} onClick={() => { setShopCategory(item.name.toUpperCase()); setGlobalSearch(''); navigateTo('shop') }}>
+                <span className="eo-tile-number">0{index + 1}</span>
+                <span className="eo-tile-info"><small>{item.tag}</small><strong>{item.name}</strong><em>DISCOVER <span>↗</span></em></span>
+              </button>
             ))}
           </div>
         </section>
 
-        <section className="featured" id="shop">
-          <p className="eyebrow">HANDPICKED FOR YOU</p>
-          <h2>Featured Creations</h2>
+        <section className="eo-catalogue-section" id="shop">
+          <div className="eo-catalogue-heading">
+            <div><p className="eyebrow">CURATED FOR YOUR MOMENTS</p><h2>Pieces to <em>treasure.</em></h2></div>
+            <button className="eo-outline-cta" onClick={() => navigateTo('shop')}>VIEW ALL JEWELLERY <span>↗</span></button>
+          </div>
+          {products.length > 0 ? (
+            <div className="eo-product-grid">
+              {products.slice(0, 4).map((product, index) => {
+                const isSaved = wishlistItems.some((item) => item.name === product.name)
+                return (
+                  <article className="eo-product-card" key={product.name} onClick={() => trackRecentlyViewed(product)}>
+                    <div className={'eo-product-art eo-product-art-' + (index % 4)}>
+                      <span className="eo-product-edition">{index === 0 ? 'SIGNATURE' : index === 1 ? 'TIMELESS' : index === 2 ? 'CURATED' : 'EVERYDAY'}</span>
+                      <button type="button" className="eo-wishlist-toggle" onClick={(event) => { event.stopPropagation(); toggleWishlist(product) }} aria-label={isSaved ? 'Remove from wishlist' : 'Add to wishlist'}>{isSaved ? '♥' : '♡'}</button>
+                      <span className="eo-product-monogram">E&O</span>
+                    </div>
+                    <div className="eo-product-meta"><small>{product.category}</small><h3>{product.name}</h3><strong>{product.price}</strong></div>
+                    <button className="eo-add-button" onClick={() => addToCart(product)}>ADD TO BAG <span>＋</span></button>
+                  </article>
+                )
+              })}
+            </div>
+          ) : <div className="eo-catalogue-empty">Our next collection is being curated. <button onClick={() => navigateTo('shop')}>Explore the shop →</button></div>}
+        </section>
 
-          <div className="product-grid">
-            {products.map((product) => {
-              const isSaved = wishlistItems.some(
-                (item) => item.name === product.name
-              )
-
-              return (
-                <article className="product-card" key={product.name} onClick={() => trackRecentlyViewed(product)}>
-                  <div
-                    className="product-placeholder"
-                    style={{ position: 'relative' }}
-                  >
-                    <span>E&O</span>
-
-                    <button
-                      type="button"
-                      onClick={() => toggleWishlist(product)}
-                      aria-label="Toggle wishlist"
-                      style={{
-                        position: 'absolute',
-                        top: '12px',
-                        right: '12px',
-                        background: '#fff',
-                        border: '1px solid #b49460',
-                        borderRadius: '50%',
-                        width: '38px',
-                        height: '38px',
-                        fontSize: '22px',
-                        cursor: 'pointer',
-                        color: '#94713e',
-                      }}
-                    >
-                      {isSaved ? '♥' : '♡'}
-                    </button>
-                  </div>
-
-                  <p>{product.category}</p>
-                  <h3>{product.name}</h3>
-                  <strong>{product.price}</strong>
-
-                  <button
-                    className="add-to-bag"
-                    onClick={() => addToCart(product)}
-                  >
-                    ADD TO BAG
-                  </button>
-                </article>
-              )
-            })}
+        <section className="eo-story-feature" id="story">
+          <div className="eo-story-image"><span>THE ART OF<br />BEING TIMELESS</span></div>
+          <div className="eo-story-copy">
+            <p className="eyebrow">MORE THAN AN ORNAMENT</p>
+            <h2>Every piece holds<br /><em>a little legacy.</em></h2>
+            <p>At Ember & Ore, we believe jewellery is more than an accessory. It is a marker of moments, a reflection of identity, and a keepsake to carry forward.</p>
+            <button className="eo-outline-cta" onClick={() => navigateTo('story')}>DISCOVER OUR STORY <span>↗</span></button>
+            <div className="eo-story-signoff">EMBER & ORE <span>— TIMELESS, ALWAYS.</span></div>
           </div>
         </section>
 
-        <section className="story" id="story">
-          <p className="eyebrow">OUR PHILOSOPHY</p>
-
-          <h2>
-            Crafted With Meaning.<br />
-            <em>Designed For Eternity.</em>
-          </h2>
-
-          <p>
-            Ember and Ore celebrates the beauty of timeless
-            design and meaningful elegance.
-          </p>
+        <section className="eo-values-row">
+          <div><strong>01</strong><h3>HERITAGE</h3><p>Inspired by enduring artistry.</p></div>
+          <div><strong>02</strong><h3>CRAFT</h3><p>Details worth looking closer at.</p></div>
+          <div><strong>03</strong><h3>MEANING</h3><p>Made for moments that stay.</p></div>
         </section>
 
-        <section className="newsletter">
-          <p className="eyebrow">STAY CONNECTED</p>
-          <h2>A Little Luxury In Your Inbox.</h2>
-          <p>Discover new collections, stories and exclusive updates.</p>
-
+        <section className="newsletter eo-newsletter">
+          <p className="eyebrow">A NOTE FROM EMBER & ORE</p>
+          <h2>Stay close to <em>beautiful things.</em></h2>
+          <p>Be the first to discover new collections, stories and exclusive updates.</p>
           <form onSubmit={handleNewsletterSubmit}>
-            <input
-              type="email"
-              placeholder="Enter your email address"
-              aria-label="Email address for newsletter"
-              autoComplete="email"
-              maxLength={254}
-              value={newsletterEmail}
-              onChange={(event) => {
-                setNewsletterEmail(event.target.value)
-                if (newsletterMessage) setNewsletterMessage('')
-              }}
-              required
-            />
-            <button type="submit" disabled={newsletterBusy}>
-              {newsletterBusy ? 'PLEASE WAIT…' : 'SUBSCRIBE'}
-            </button>
+            <input type="email" placeholder="Your email address" aria-label="Email address for newsletter" autoComplete="email" maxLength={254} value={newsletterEmail} onChange={(event) => { setNewsletterEmail(event.target.value); if (newsletterMessage) setNewsletterMessage('') }} required />
+            <button type="submit" disabled={newsletterBusy}>{newsletterBusy ? 'PLEASE WAIT…' : 'JOIN THE LIST ↗'}</button>
           </form>
           {newsletterMessage && <p role="status" aria-live="polite">{newsletterMessage}</p>}
         </section>
