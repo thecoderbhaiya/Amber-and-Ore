@@ -20,6 +20,8 @@ function Auth({
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [confirmPassword, setConfirmPassword] = useState('')
+  const [showPassword, setShowPassword] = useState(false)
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false)
   const [busy, setBusy] = useState(false)
   const [message, setMessage] = useState('')
   const [messageType, setMessageType] = useState<'error' | 'success'>('error')
@@ -36,6 +38,8 @@ function Auth({
         setMode('login')
         setPassword('')
         setConfirmPassword('')
+        setShowPassword(false)
+        setShowConfirmPassword(false)
         setMessage('Enter your new password below.')
         setMessageType('success')
       }
@@ -67,6 +71,8 @@ function Auth({
         window.history.replaceState({}, '', '/auth')
         setPassword('')
         setConfirmPassword('')
+        setShowPassword(false)
+        setShowConfirmPassword(false)
         showMessage('Password updated successfully. You can now log in with your new password.', 'success')
         setMode('login')
         return
@@ -94,11 +100,50 @@ function Auth({
     setResetMode(false)
     setPassword('')
     setConfirmPassword('')
+    setShowPassword(false)
+    setShowConfirmPassword(false)
     setMessage('')
     window.history.replaceState({}, '', '/auth')
   }
 
   const title = resetMode ? 'Set New Password' : forgotMode ? 'Reset Your Password' : mode === 'signup' ? 'Create Your Account' : 'Welcome Back'
+
+  const passwordField = (value: string, onChange: (value: string) => void, visible: boolean, setVisible: (visible: boolean) => void, placeholder: string, autoComplete: string) => (
+    <div style={{ position: 'relative', width: '100%' }}>
+      <input
+        type={visible ? 'text' : 'password'}
+        placeholder={placeholder}
+        value={value}
+        onChange={event => onChange(event.target.value)}
+        autoComplete={autoComplete}
+        minLength={8}
+        required
+        style={{ paddingRight: '3.25rem', width: '100%', boxSizing: 'border-box' }}
+      />
+      <button
+        type="button"
+        onClick={() => setVisible(!visible)}
+        aria-label={visible ? 'Hide password' : 'Show password'}
+        aria-pressed={visible}
+        title={visible ? 'Hide password' : 'Show password'}
+        style={{
+          position: 'absolute',
+          right: '0.75rem',
+          top: '50%',
+          transform: 'translateY(-50%)',
+          border: 0,
+          background: 'transparent',
+          color: 'inherit',
+          cursor: 'pointer',
+          padding: '0.35rem',
+          lineHeight: 1,
+          fontSize: '1.1rem',
+        }}
+      >
+        {visible ? '🙈' : '👁'}
+      </button>
+    </div>
+  )
 
   return (
     <div className="auth-page">
@@ -127,10 +172,10 @@ function Auth({
           </>}
           {!forgotMode && <>
             <label>{resetMode ? 'NEW PASSWORD' : 'PASSWORD'}</label>
-            <input type="password" placeholder="Minimum 8 characters" value={password} onChange={e => setPassword(e.target.value)} autoComplete={resetMode || mode === 'signup' ? 'new-password' : 'current-password'} minLength={8} required />
+            {passwordField(password, setPassword, showPassword, setShowPassword, 'Minimum 8 characters', resetMode || mode === 'signup' ? 'new-password' : 'current-password')}
             {(mode === 'signup' || resetMode) && <>
               <label>CONFIRM PASSWORD</label>
-              <input type="password" placeholder="Re-enter your password" value={confirmPassword} onChange={e => setConfirmPassword(e.target.value)} autoComplete="new-password" minLength={8} required />
+              {passwordField(confirmPassword, setConfirmPassword, showConfirmPassword, setShowConfirmPassword, 'Re-enter your password', 'new-password')}
             </>}
           </>}
           {message && <p role="status" aria-live="polite" className="auth-description" style={{ color: messageType === 'success' ? '#52734d' : '#a33b32' }}>{message}</p>}
@@ -155,6 +200,8 @@ function Auth({
                 }
                 setPassword('')
                 setConfirmPassword('')
+                setShowPassword(false)
+                setShowConfirmPassword(false)
               }}
             >
               {forgotMode ? 'LOGIN' : mode === 'login' ? 'RESET PASSWORD' : 'LOGIN'}
